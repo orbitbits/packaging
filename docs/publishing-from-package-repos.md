@@ -132,8 +132,18 @@ pull requests, no bypass for the token owner if possible) and restrict who can p
 to `gh-pages`. A GitHub App installation token is a better long-term option: it is
 short-lived and not tied to a person, with the same permission.
 
-`orbitbits/packaging` itself only needs to read runs and artifacts of public source
-repositories.
+Downloading Arch packages needs a second token, `ARGVUS_ACTIONS_READ_TOKEN`, held by
+this repository (not by the source repositories). Actions artifacts are not public, so
+`ORBITBITS_PACKAGING_TOKEN` cannot read them: its owner is `orbitbits`, while the
+artifacts belong to the `argvus` runs. Create `ARGVUS_ACTIONS_READ_TOKEN` as a fine-grained
+token with resource owner `argvus`, limited to the publishing repositories, with
+**Actions: read** and **Metadata: read**. It is used to read the run, list its artifacts
+and download them, and to check the run's jobs. A GitHub App installed on `argvus` with
+the same permissions is the better long-term option.
+
+Artifacts are kept for one day by the source workflows (`retention-days: 1`). Nothing
+is published as a GitHub Release in the source repositories, so the Arch path does not
+depend on release assets.
 
 ## Domain note
 

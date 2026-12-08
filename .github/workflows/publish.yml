@@ -79,7 +79,7 @@ jobs:
           REQUEST_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
           REQUEST_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
           REQUEST_ARTIFACT_PATTERN: ${{ github.event.client_payload.artifact_pattern || inputs.artifact_pattern }}
-          GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ARGVUS_ACTIONS_READ_TOKEN || secrets.GITHUB_TOKEN }}
         run: ruby tools/rb/validate_request.rb
 
       # Publishing without the current tree would delete every published package,
@@ -106,7 +106,7 @@ jobs:
           SOURCE_REPOSITORY: ${{ steps.request.outputs.source_repository }}
           RUN_ID: ${{ steps.request.outputs.run_id }}
           ARTIFACT_PATTERN: ${{ steps.request.outputs.artifact_pattern }}
-          GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ARGVUS_ACTIONS_READ_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           case "$PACKAGE_TYPE" in
             deb) target_dir="tmp-debs"; extension="deb" ;;

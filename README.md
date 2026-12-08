@@ -165,7 +165,7 @@ Required GitHub Actions secrets:
 
 - `GPG_PRIVATE_KEY` (only the key with the fingerprint above is accepted)
 - `GPG_PASSPHRASE`
-- `ORBITBITS_PACKAGING_TOKEN` (optional here; used to read source runs)
+- `ARGVUS_ACTIONS_READ_TOKEN` (reads the runs and artifacts of the `argvus` repositories; Actions: read)
 
 See [docs/publishing-from-package-repos.md](docs/publishing-from-package-repos.md)
 for the publication contract, workflow snippets, required permissions and recovery.
