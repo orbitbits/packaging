@@ -2,10 +2,10 @@
 
 Central package repositories for OrbitBits Linux packages.
 
-This repository is the GitHub Pages publishing target for all OrbitBits `.deb`
-and `.rpm` artifacts. Product repositories, such as `orbitbits/tildr-deb` and
-`orbitbits/tildr-rpm`, should keep building package files, then ask this
-repository to import the release artifacts into `gh-pages`.
+This repository is the GitHub Pages publishing target for all OrbitBits `.deb`,
+`.rpm` and Arch Linux (`.pkg.tar.zst`) packages. Product repositories, such as
+`orbitbits/tildr-deb`, `orbitbits/tildr-rpm` and the `argvus/*` repositories,
+build the package files, then ask this repository to import them into `gh-pages`.
 
 ## Branch layout
 
@@ -30,6 +30,9 @@ gh-pages
   rpm/
     index.html
     repodata/
+    x86_64/
+  arch/
+    orbitbits.conf
     x86_64/
 ```
 
@@ -79,13 +82,41 @@ sudo dnf config-manager addrepo --from-repofile=https://packages.orbitbits.com/r
 sudo dnf install <package>
 ```
 
+Arch Linux (repository name `orbitbits`):
+
+```sh
+curl -fsSL https://packages.orbitbits.com/keys/orbitbits.gpg -o /tmp/orbitbits.gpg
+gpg --show-keys --with-fingerprint /tmp/orbitbits.gpg
+# Continue only if the fingerprint is DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368
+sudo pacman-key --add /tmp/orbitbits.gpg
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu argvus
+```
+
+### Migrating from the previous ARGVUS repository
+
+Remove the old configuration before adding `[orbitbits]`. The previous
+instructions installed it as `/etc/pacman.d/argvus.conf`, loaded by an
+`Include = /etc/pacman.d/argvus.conf` line in `/etc/pacman.conf`: delete that
+line. Also delete any `[argvus]` or `[argvus-extras]` section written directly in
+`/etc/pacman.conf`, then follow the commands above.
+
+Development builds installed from the old repository may have a higher version
+than the first releases. Check with `pacman -Qs argvus`; `sudo pacman -Syuu`
+downgrades them to the versions in the configured repositories.
+
+The old repositories stay online but receive no new releases. To roll back,
+restore the previous configuration and run `sudo pacman -Syuu`.
+
 ## Local usage
 
 Install the repository tools:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y dpkg-dev apt-utils createrepo-c rpm gnupg
+sudo apt-get install -y dpkg-dev apt-utils createrepo-c rpm gnupg libarchive-tools zstd
 bundle install
 ```
 
@@ -94,6 +125,10 @@ Build the local repository:
 ```sh
 make build
 ```
+
+`make arch` needs `repo-add` (pacman), or set `ARCH_TOOLS_IMAGE` to run it in a
+container. `make test` checks the request validation and the pacman repository
+with synthetic packages and a throwaway key.
 
 Build or serve only the Jekyll site:
 
@@ -110,23 +145,27 @@ They should build package artifacts and trigger this repository to import them:
 
 - DEB artifacts are imported into `gh-pages` under `deb/pool/main/...`.
 - RPM artifacts are imported into `gh-pages` under `rpm/<arch>/...`.
+- Arch packages (`any` and `x86_64`) are imported into `gh-pages` under `arch/x86_64/`.
+
+Only the repositories in [tools/config/publishers.yml](tools/config/publishers.yml)
+may publish. An Arch publication does not rebuild or re-sign APT and RPM.
 
 When this repository receives a dispatch or manual publish request, GitHub
 Actions checks out the current `gh-pages`, imports the new package files,
-rebuilds APT and RPM metadata, signs repository metadata with the OrbitBits GPG
+rebuilds the metadata of the published format, signs repository metadata with the OrbitBits GPG
 key, generates temporary Jekyll pages for package directories, builds the Jekyll
 site, and deploys the updated `public/` tree back to GitHub Pages.
 
 Jekyll owns the main site pages, shared CSS, SEO tags, footer, and directory
 layouts. Ruby scripts in `tools/rb/` assemble repository payload and generate
 temporary `_pages/` entries for dynamic package directories such as `deb/`,
-`rpm/`, `keys/`, and nested metadata directories.
+`rpm/`, `arch/`, `keys/`, and nested metadata directories.
 
 Required GitHub Actions secrets:
 
-- `GPG_PRIVATE_KEY`
+- `GPG_PRIVATE_KEY` (only the key with the fingerprint above is accepted)
 - `GPG_PASSPHRASE`
+- `ARGVUS_ACTIONS_READ_TOKEN` (reads the runs and artifacts of the `argvus` repositories; Actions: read)
 
 See [docs/publishing-from-package-repos.md](docs/publishing-from-package-repos.md)
-for workflow snippets that can be added to `tildr-deb`, `tildr-rpm`, and future
-package repositories.
+for the publication contract, workflow snippets, required permissions and recovery.

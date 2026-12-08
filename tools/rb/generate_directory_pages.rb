@@ -39,6 +39,8 @@ def package_directory?(root, dir)
     relative.start_with?("deb/") ||
     relative == "rpm" ||
     relative.start_with?("rpm/") ||
+    relative == "arch" ||
+    relative.start_with?("arch/") ||
     relative == "keys"
 end
 
