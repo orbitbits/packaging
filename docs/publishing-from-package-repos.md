@@ -141,9 +141,9 @@ token with resource owner `argvus`, limited to the publishing repositories, with
 and download them, and to check the run's jobs. A GitHub App installed on `argvus` with
 the same permissions is the better long-term option.
 
-Artifacts are kept for one day by the source workflows (`retention-days: 1`). Nothing
-is published as a GitHub Release in the source repositories, so the Arch path does not
-depend on release assets.
+Artifacts are kept for one day by the source workflows (`retention-days: 1`). Source repositories
+create a GitHub Release with the source archives only; the Arch path does not depend on
+its assets.
 
 ## Domain note
 
