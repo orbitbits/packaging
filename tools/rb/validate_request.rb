@@ -50,7 +50,7 @@ def verify_arch_run(repository, run)
   case run["event"]
   when "push"
     reject "run was not started by a version tag" unless ref.match?(/\Av[0-9][A-Za-z0-9._+-]*\z/)
-    commit = api("repos/#{repository}/commits/tags/#{ref}")
+    commit = api("repos/#{repository}/commits/refs/tags/#{ref}")
     reject "tag #{ref} does not point to the built commit" unless commit["sha"] == run["head_sha"]
   when "workflow_dispatch"
     reject "manual releases must run on #{RELEASE_BRANCH}" unless ref == RELEASE_BRANCH
