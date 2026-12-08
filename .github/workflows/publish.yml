@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'tools/rb/**'
+      - 'tools/config/**'
       - '_config.yml'
       - '_data/**'
       - '_includes/**'
@@ -19,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       package_type:
-        description: 'Package type to import: deb or rpm'
+        description: 'Package type to import: deb, rpm or arch'
         required: false
       source_repository:
         description: 'Repository that owns the release assets, e.g. orbitbits/tildr-deb'
@@ -36,19 +37,30 @@ on:
   repository_dispatch:
     types: [publish-package]
 
+permissions:
+  contents: read
+
 concurrency:
   group: package-repositories
   cancel-in-progress: false
+  # Keep every pending publication instead of only the newest one.
+  queue: max
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      ORBITBITS_KEY_FINGERPRINT: DE28149E82A46E5182C42E716FC4906130203368
+      # Provides repo-add; update the digest deliberately.
+      ARCH_TOOLS_IMAGE: archlinux@sha256:7ce4d7b3fadf988721f261c0905557907eaa30f6edc3ada279b0515cdfe567bc
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
@@ -56,12 +68,28 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      # The request is validated before any key or package is loaded. Its fields
+      # reach the shell only through environment variables.
+      - name: Validate publication request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUEST_PACKAGE_TYPE: ${{ github.event.client_payload.package_type || inputs.package_type }}
+          REQUEST_SOURCE_REPOSITORY: ${{ github.event.client_payload.source_repository || inputs.source_repository }}
+          REQUEST_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          REQUEST_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
+          REQUEST_ARTIFACT_PATTERN: ${{ github.event.client_payload.artifact_pattern || inputs.artifact_pattern }}
+          GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN || secrets.GITHUB_TOKEN }}
+        run: ruby tools/rb/validate_request.rb
+
+      # Publishing without the current tree would delete every published package,
+      # so a failed checkout stops the job.
       - name: Checkout current GitHub Pages
         uses: actions/checkout@v4
-        continue-on-error: true
         with:
           ref: gh-pages
           path: gh-pages-current
+          persist-credentials: false
 
       - name: Prepare public tree
         run: ruby tools/rb/prepare_public_tree.rb public gh-pages-current
@@ -69,92 +97,45 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev apt-utils createrepo-c rpm gnupg unzip
-
-      - name: Import GPG key
-        id: gpg
-        run: |
-          echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --batch --import
-          fpr="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')"
-          if [ -z "$fpr" ]; then
-            echo "::error::No GPG secret key found after import"
-            exit 1
-          fi
-          echo "fingerprint=$fpr" >> "$GITHUB_OUTPUT"
-
-      - name: Resolve package input
-        id: package
-        run: |
-          package_type="${{ github.event.client_payload.package_type || inputs.package_type }}"
-          source_repository="${{ github.event.client_payload.source_repository || inputs.source_repository }}"
-          tag="${{ github.event.client_payload.tag || inputs.tag }}"
-          run_id="${{ github.event.client_payload.run_id || inputs.run_id }}"
-          artifact_pattern="${{ github.event.client_payload.artifact_pattern || inputs.artifact_pattern }}"
-
-          echo "package_type=${package_type}" >> "$GITHUB_OUTPUT"
-          echo "source_repository=${source_repository}" >> "$GITHUB_OUTPUT"
-          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-          echo "run_id=${run_id}" >> "$GITHUB_OUTPUT"
-          echo "artifact_pattern=${artifact_pattern}" >> "$GITHUB_OUTPUT"
+          sudo apt-get install -y dpkg-dev apt-utils createrepo-c rpm gnupg unzip libarchive-tools zstd
 
       - name: Download package artifacts from workflow run
-        if: steps.package.outputs.run_id != ''
+        if: steps.request.outputs.mode == 'run'
         env:
-          ORBITBITS_PACKAGING_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN }}
-          FALLBACK_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_TYPE: ${{ steps.request.outputs.package_type }}
+          SOURCE_REPOSITORY: ${{ steps.request.outputs.source_repository }}
+          RUN_ID: ${{ steps.request.outputs.run_id }}
+          ARTIFACT_PATTERN: ${{ steps.request.outputs.artifact_pattern }}
+          GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          package_type="${{ steps.package.outputs.package_type }}"
-          source_repository="${{ steps.package.outputs.source_repository }}"
-          run_id="${{ steps.package.outputs.run_id }}"
-          artifact_pattern="${{ steps.package.outputs.artifact_pattern }}"
-
-          test -n "$package_type"
-          test -n "$source_repository"
-          test -n "$run_id"
-
-          case "$package_type" in
-            deb)
-              target_dir="tmp-debs"
-              extension="deb"
-              ;;
-            rpm)
-              target_dir="tmp-rpms"
-              extension="rpm"
-              ;;
-            *)
-              echo "::error::Unsupported package_type: ${package_type}"
-              exit 1
-              ;;
+          case "$PACKAGE_TYPE" in
+            deb) target_dir="tmp-debs"; extension="deb" ;;
+            rpm) target_dir="tmp-rpms"; extension="rpm" ;;
+            arch) target_dir="tmp-arch"; extension="pkg.tar.zst" ;;
           esac
 
-          if [ -z "$artifact_pattern" ]; then
-            artifact_pattern="*"
-          fi
-
-          export GH_TOKEN="$(printf '%s' "${ORBITBITS_PACKAGING_TOKEN:-$FALLBACK_GITHUB_TOKEN}" | tr -d '\r\n')"
           mkdir -p tmp-artifacts "$target_dir"
 
-          gh api --paginate "repos/${source_repository}/actions/runs/${run_id}/artifacts" \
+          gh api --paginate "repos/${SOURCE_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" \
             --jq '.artifacts[] | select(.expired == false) | [.id, .name] | @tsv' \
             > tmp-artifacts/artifacts.tsv
 
           matched=0
           while IFS=$'\t' read -r artifact_id artifact_name; do
-            if [[ "$artifact_name" == $artifact_pattern ]]; then
+            # shellcheck disable=SC2053 # the right side is a validated glob
+            if [[ "$artifact_name" == $ARTIFACT_PATTERN ]]; then
               matched=$((matched + 1))
-              gh api "repos/${source_repository}/actions/artifacts/${artifact_id}/zip" \
-                > "tmp-artifacts/${artifact_name}.zip"
+              gh api "repos/${SOURCE_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
+                > "tmp-artifacts/${artifact_id}.zip"
+              # -j discards directories stored in the archive.
+              unzip -q -j -o "tmp-artifacts/${artifact_id}.zip" -d "$target_dir/${artifact_id}"
             fi
           done < tmp-artifacts/artifacts.tsv
 
           if [ "$matched" -eq 0 ]; then
-            echo "::error::No Actions artifact matched '${artifact_pattern}' in ${source_repository} run ${run_id}"
+            echo "::error::No Actions artifact matched '${ARTIFACT_PATTERN}' in ${SOURCE_REPOSITORY} run ${RUN_ID}"
             exit 1
           fi
-
-          for zip_file in tmp-artifacts/*.zip; do
-            unzip -o "$zip_file" -d "$target_dir"
-          done
 
           if ! find "$target_dir" -name "*.${extension}" -type f | grep -q .; then
             echo "::error::No .${extension} files found in downloaded Actions artifacts"
@@ -163,61 +144,73 @@ jobs:
 
           find "$target_dir" -name "*.${extension}" -type f -exec ls -lh {} \;
 
-      - name: Download DEB artifacts
-        if: steps.package.outputs.package_type == 'deb' && steps.package.outputs.run_id == ''
+      - name: Download packages from release
+        if: steps.request.outputs.mode == 'release'
         env:
+          PACKAGE_TYPE: ${{ steps.request.outputs.package_type }}
+          SOURCE_REPOSITORY: ${{ steps.request.outputs.source_repository }}
+          TAG: ${{ steps.request.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          test -n "${{ steps.package.outputs.source_repository }}"
-          test -n "${{ steps.package.outputs.tag }}"
-          mkdir -p tmp-debs
-          gh release download "${{ steps.package.outputs.tag }}" \
-            --repo "${{ steps.package.outputs.source_repository }}" \
-            -p "*.deb" \
-            -D tmp-debs/ \
-            --skip-existing
-          find tmp-debs -name "*.deb" -exec ls -lh {} \;
+          case "$PACKAGE_TYPE" in
+            deb) target_dir="tmp-debs"; patterns=(-p '*.deb') ;;
+            rpm) target_dir="tmp-rpms"; patterns=(-p '*.rpm') ;;
+            arch) target_dir="tmp-arch"; patterns=(-p '*.pkg.tar.zst' -p 'SHA256SUMS') ;;
+          esac
+
+          mkdir -p "$target_dir"
+          gh release download "$TAG" --repo "$SOURCE_REPOSITORY" "${patterns[@]}" -D "$target_dir" --skip-existing
+          ls -lh "$target_dir"
 
       - name: Import DEB artifacts
-        if: steps.package.outputs.package_type == 'deb'
+        if: steps.request.outputs.package_type == 'deb'
         run: ruby tools/rb/import_debs.rb public tmp-debs
 
-      - name: Download RPM artifacts
-        if: steps.package.outputs.package_type == 'rpm' && steps.package.outputs.run_id == ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          test -n "${{ steps.package.outputs.source_repository }}"
-          test -n "${{ steps.package.outputs.tag }}"
-          mkdir -p tmp-rpms
-          gh release download "${{ steps.package.outputs.tag }}" \
-            --repo "${{ steps.package.outputs.source_repository }}" \
-            -p "*.rpm" \
-            -D tmp-rpms/ \
-            --skip-existing
-          find tmp-rpms -name "*.rpm" -exec ls -lh {} \;
-
       - name: Import RPM artifacts
-        if: steps.package.outputs.package_type == 'rpm'
+        if: steps.request.outputs.package_type == 'rpm'
         run: ruby tools/rb/import_rpms.rb public tmp-rpms
+
+      - name: Import Arch packages
+        if: steps.request.outputs.package_type == 'arch'
+        env:
+          SOURCE_REPOSITORY: ${{ steps.request.outputs.source_repository }}
+          RELEASE_TAG: ${{ steps.request.outputs.mode == 'release' && steps.request.outputs.tag || '' }}
+        run: ruby tools/rb/import_arch.rb public tmp-arch
+
+      - name: Pull Arch tools image
+        if: contains(steps.request.outputs.targets, 'arch')
+        run: docker pull "$ARCH_TOOLS_IMAGE"
+
+      - name: Import GPG key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          if ! gpg --batch --list-secret-keys "$ORBITBITS_KEY_FINGERPRINT" > /dev/null; then
+            echo "::error::GPG_PRIVATE_KEY is not the OrbitBits package signing key"
+            exit 1
+          fi
 
       - name: Build repositories
         env:
           SIGN_REPO: "true"
           SIGN_RPMS: "true"
-          GPG_FINGERPRINT: ${{ steps.gpg.outputs.fingerprint }}
+          BUILD_TARGETS: ${{ steps.request.outputs.targets }}
+          GPG_FINGERPRINT: ${{ env.ORBITBITS_KEY_FINGERPRINT }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
-          echo "${{ secrets.GPG_PASSPHRASE }}" > /tmp/.gpg-passphrase
-          export GPG_PASSPHRASE_FILE=/tmp/.gpg-passphrase
+          export GPG_PASSPHRASE_FILE="$RUNNER_TEMP/gpg-passphrase"
+          trap 'rm -f "$GPG_PASSPHRASE_FILE"' EXIT
+          (umask 077; printf '%s\n' "$GPG_PASSPHRASE" > "$GPG_PASSPHRASE_FILE")
+          unset GPG_PASSPHRASE
           ruby tools/rb/build_all.rb public
-          rm -f /tmp/.gpg-passphrase
 
       - name: Export public keys
         run: |
           mkdir -p public/keys
-          gpg --batch --yes --export -a "${{ steps.gpg.outputs.fingerprint }}" > /tmp/orbitbits.gpg
-          test -s /tmp/orbitbits.gpg
-          cp /tmp/orbitbits.gpg public/keys/orbitbits.gpg
+          gpg --batch --yes --export -a "$ORBITBITS_KEY_FINGERPRINT" > "$RUNNER_TEMP/orbitbits.gpg"
+          test -s "$RUNNER_TEMP/orbitbits.gpg"
+          cp "$RUNNER_TEMP/orbitbits.gpg" public/keys/orbitbits.gpg
 
       - name: Keep configured custom domain
         run: |
@@ -229,8 +222,13 @@ jobs:
       - name: Build Jekyll site
         run: bundle exec jekyll build
 
+      - name: Verify the published tree
+        env:
+          PACKAGE_TYPE: ${{ steps.request.outputs.package_type }}
+        run: ruby tools/rb/verify_public_tree.rb public gh-pages-current "$PACKAGE_TYPE"
+
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e # v4.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: public

@@ -55,6 +55,11 @@ nav:
     aria_label: "RPM repository"
     title: "RPM repository"
     icon: "bi bi-box"
+  - label: "Arch"
+    href: "/arch/"
+    aria_label: "Arch Linux repository"
+    title: "Arch Linux repository"
+    icon: "bi bi-box"
   - label: "GPG Key"
     href: "/keys/orbitbits.gpg"
     aria_label: "OrbitBits GPG key"
@@ -69,7 +74,7 @@ nav:
 
 packages:
   title: "OrbitBits Packages"
-  description: "Central APT and RPM repositories for OrbitBits Linux packages."
+  description: "Central APT, RPM and pacman repositories for OrbitBits Linux packages."
   base_url: "https://packages.orbitbits.com"
   key_url: "https://packages.orbitbits.com/keys/orbitbits.gpg"
   repositories:
@@ -84,3 +89,9 @@ packages:
       metadata:
         - "/rpm/repodata/repomd.xml"
       config: "/rpm/orbitbits.repo"
+    - name: "Arch Linux"
+      path: "/arch/"
+      metadata:
+        - "/arch/x86_64/orbitbits.db"
+        - "/arch/x86_64/orbitbits.files"
+      config: "/arch/orbitbits.conf"

@@ -1,0 +1,185 @@
+# Repositories allowed to publish, and what each one may publish.
+# A request from any other repository is rejected. For Arch, a repository may only
+# publish the package names listed for it.
+publishers:
+  orbitbits/tildr-deb:
+    types: [deb]
+  orbitbits/tildr-rpm:
+    types: [rpm]
+  argvus/argvus:
+    types: [arch]
+    packages: [argvus]
+  argvus/argvus-ai:
+    types: [arch]
+    packages: [argvus-ai]
+  argvus/argvus-app-profiles:
+    types: [arch]
+    packages: [argvus-app-profiles]
+  argvus/argvus-appearance:
+    types: [arch]
+    packages: [argvus-appearance]
+  argvus/argvus-assistive-tools:
+    types: [arch]
+    packages: [argvus-assistive-tools]
+  argvus/argvus-boot-splash:
+    types: [arch]
+    packages: [argvus-boot-splash]
+  argvus/argvus-branding:
+    types: [arch]
+    packages: [argvus-branding]
+  argvus/argvus-desktop:
+    types: [arch]
+    packages: [argvus-desktop]
+  argvus/argvus-devtools:
+    types: [arch]
+    packages: [argvus-devtools]
+  argvus/argvus-display:
+    types: [arch]
+    packages: [argvus-display]
+  argvus/argvus-ferret:
+    types: [arch]
+    packages: [argvus-ferret]
+  argvus/argvus-firewall:
+    types: [arch]
+    packages: [argvus-firewall]
+  argvus/argvus-fonts:
+    types: [arch]
+    packages: [argvus-fonts]
+  argvus/argvus-game-snake:
+    types: [arch]
+    packages: [argvus-game-snake]
+  argvus/argvus-games:
+    types: [arch]
+    packages: [argvus-games]
+  argvus/argvus-hyprland:
+    types: [arch]
+    packages: [argvus-hyprland]
+  argvus/argvus-icons:
+    types: [arch]
+    packages: [argvus-icons]
+  argvus/argvus-launcher:
+    types: [arch]
+    packages: [argvus-launcher]
+  argvus/argvus-lock:
+    types: [arch]
+    packages: [argvus-lock]
+  argvus/argvus-notifications:
+    types: [arch]
+    packages: [argvus-notifications]
+  argvus/argvus-pentest:
+    types: [arch]
+    packages: [argvus-pentest]
+  argvus/argvus-portal:
+    types: [arch]
+    packages: [argvus-portal]
+  argvus/argvus-power:
+    types: [arch]
+    packages: [argvus-power]
+  argvus/argvus-session:
+    types: [arch]
+    packages: [argvus-session]
+  argvus/argvus-shell:
+    types: [arch]
+    packages: [argvus-shell]
+  argvus/argvus-theme-amelie-dark:
+    types: [arch]
+    packages: [argvus-theme-amelie-dark]
+  argvus/argvus-theme-amelie-light:
+    types: [arch]
+    packages: [argvus-theme-amelie-light]
+  argvus/argvus-theme-catppuccin-latte:
+    types: [arch]
+    packages: [argvus-theme-catppuccin-latte]
+  argvus/argvus-theme-celadon-light:
+    types: [arch]
+    packages: [argvus-theme-celadon-light]
+  argvus/argvus-theme-doctor-doom-dark:
+    types: [arch]
+    packages: [argvus-theme-doctor-doom-dark]
+  argvus/argvus-theme-dracula:
+    types: [arch]
+    packages: [argvus-theme-dracula]
+  argvus/argvus-theme-everforest-light:
+    types: [arch]
+    packages: [argvus-theme-everforest-light]
+  argvus/argvus-theme-foundry-light:
+    types: [arch]
+    packages: [argvus-theme-foundry-light]
+  argvus/argvus-theme-github-light:
+    types: [arch]
+    packages: [argvus-theme-github-light]
+  argvus/argvus-theme-gruvbox-dark:
+    types: [arch]
+    packages: [argvus-theme-gruvbox-dark]
+  argvus/argvus-theme-gruvbox-high-dark:
+    types: [arch]
+    packages: [argvus-theme-gruvbox-high-dark]
+  argvus/argvus-theme-gruvbox-light:
+    types: [arch]
+    packages: [argvus-theme-gruvbox-light]
+  argvus/argvus-theme-iris-light:
+    types: [arch]
+    packages: [argvus-theme-iris-light]
+  argvus/argvus-theme-lady-mist:
+    types: [arch]
+    packages: [argvus-theme-lady-mist]
+  argvus/argvus-theme-matrix:
+    types: [arch]
+    packages: [argvus-theme-matrix]
+  argvus/argvus-theme-monokai-dark:
+    types: [arch]
+    packages: [argvus-theme-monokai-dark]
+  argvus/argvus-theme-nord-light:
+    types: [arch]
+    packages: [argvus-theme-nord-light]
+  argvus/argvus-theme-obsidian-light:
+    types: [arch]
+    packages: [argvus-theme-obsidian-light]
+  argvus/argvus-theme-one-dark:
+    types: [arch]
+    packages: [argvus-theme-one-dark]
+  argvus/argvus-theme-one-light:
+    types: [arch]
+    packages: [argvus-theme-one-light]
+  argvus/argvus-theme-pewter-light:
+    types: [arch]
+    packages: [argvus-theme-pewter-light]
+  argvus/argvus-theme-porcelain-light:
+    types: [arch]
+    packages: [argvus-theme-porcelain-light]
+  argvus/argvus-theme-rose-pine:
+    types: [arch]
+    packages: [argvus-theme-rose-pine]
+  argvus/argvus-theme-saffron-light:
+    types: [arch]
+    packages: [argvus-theme-saffron-light]
+  argvus/argvus-theme-silver-dark:
+    types: [arch]
+    packages: [argvus-theme-silver-dark]
+  argvus/argvus-theme-slate-dark:
+    types: [arch]
+    packages: [argvus-theme-slate-dark]
+  argvus/argvus-theme-solarized-light:
+    types: [arch]
+    packages: [argvus-theme-solarized-light]
+  argvus/argvus-theme-solitude:
+    types: [arch]
+    packages: [argvus-theme-solitude]
+  argvus/argvus-theme-sunset:
+    types: [arch]
+    packages: [argvus-theme-sunset]
+  argvus/argvus-theme-tokyo-night:
+    types: [arch]
+    packages: [argvus-theme-tokyo-night]
+  argvus/argvus-theme-universe:
+    types: [arch]
+    packages: [argvus-theme-universe]
+  argvus/argvus-theme-watercolor-light:
+    types: [arch]
+    packages: [argvus-theme-watercolor-light]
+  argvus/argvus-themes:
+    types: [arch]
+    packages: [argvus-themes]
+  argvus/argvus-wallpapers:
+    types: [arch]
+    packages: [argvus-wallpapers]

@@ -1,7 +1,7 @@
 # Publishing from package repositories
 
 Product packaging repositories should build artifacts, then publish them to this
-repository. They should not publish APT or RPM metadata directly.
+repository. They should not publish APT, RPM or pacman metadata directly.
 
 ## Recommended flow
 
@@ -41,11 +41,99 @@ repository. They should not publish APT or RPM metadata directly.
       -f client_payload[artifact_pattern]="tildr-rpm"
 ```
 
+## Arch example
+
+Run it in a job that depends on the build, only for releases:
+
+```yaml
+publish:
+  needs: build
+  runs-on: ubuntu-latest
+  permissions: {}
+  steps:
+    - name: Trigger packaging publish
+      env:
+        GH_TOKEN: ${{ secrets.ORBITBITS_PACKAGING_TOKEN }}
+      run: |
+        gh api repos/orbitbits/packaging/dispatches \
+          -f event_type=publish-package \
+          -f 'client_payload[package_type]=arch' \
+          -f "client_payload[source_repository]=${GITHUB_REPOSITORY}" \
+          -f "client_payload[run_id]=${GITHUB_RUN_ID}" \
+          -f 'client_payload[artifact_pattern]=argvus-example-*'
+```
+
+## Publication contract
+
+| Field | Value |
+|-------|-------|
+| `event_type` | `publish-package` |
+| `package_type` | `deb`, `rpm` or `arch` |
+| `source_repository` | `owner/name`, listed in `tools/config/publishers.yml` |
+| `run_id` | Actions run that holds the artifacts |
+| `tag` | Alternative to `run_id`: download the GitHub Release assets |
+| `artifact_pattern` | Artifact name or glob with `*` |
+
+A request is rejected when:
+
+- a field has an unexpected format, or the repository is not authorized for the type;
+- the run belongs to another repository or a fork, was started by a pull request,
+  or has failed jobs;
+- for Arch, the run is not `release.yml` on a `v*` tag push (pointing to the built
+  commit) or a manual run on `main`.
+
+Arch packages are additionally rejected when the package name is not allowed for
+the repository, the file name disagrees with `.PKGINFO`, the version is `0.0.0`,
+the file exceeds 100 MiB, or a published file name would get different content
+(increase `pkgrel`). Publishing the same file again changes nothing.
+
+## Pacman database
+
+- A package version is listed only when its `argvus*` dependencies are satisfied
+  by the repository. Until the whole set required by `argvus` has been released,
+  `argvus` and the components that depend on it are stored but not listed.
+- The last three versions of each package are kept.
+- `repo-add` runs in a container without network or keys; packages and databases
+  are signed with detached signatures on the runner.
+
+## Adding a repository
+
+Add it to `tools/config/publishers.yml` with its types and, for Arch, the package
+names it may publish.
+
+## Recovery
+
+- **A publication failed:** nothing was deployed. Fix the cause and re-run it, or
+  start *Publish Package Repositories* manually with `package_type`,
+  `source_repository` and `run_id` (artifacts expire) or `tag` (GitHub Release).
+- **Rebuild without new packages:** start the workflow manually with no inputs.
+- **Bad publication:** revert the corresponding commit on `gh-pages`
+  (`git revert <commit>`), which restores the previous databases and files. Clients
+  that already installed the package are not downgraded: release a higher version.
+- **Size:** the build fails above 950 MB; GitHub Pages is limited to 1 GB. The
+  history of `gh-pages` grows with every publication and should be monitored.
+
+## Signing key
+
+The private key exists only in the `GPG_PRIVATE_KEY` secret of this repository and
+in OrbitBits offline backups. Add it with
+`gh secret set GPG_PRIVATE_KEY --repo orbitbits/packaging < private.asc`; never
+commit it or copy it to source repositories.
+
 ## Required token
 
-Create `ORBITBITS_PACKAGING_TOKEN` with permission to trigger workflows in
-`orbitbits/packaging`. The same token should be available to `orbitbits/packaging`
-with permission to read Actions artifacts from the package repositories.
+Source repositories need `ORBITBITS_PACKAGING_TOKEN` to send the dispatch: a
+fine-grained token limited to `orbitbits/packaging` with **Contents: read and
+write** (required by the dispatch API). In the `argvus` organization, create it as
+an organization secret visible only to the repositories that publish.
+
+That permission also allows pushing to this repository, so protect `main` (require
+pull requests, no bypass for the token owner if possible) and restrict who can push
+to `gh-pages`. A GitHub App installation token is a better long-term option: it is
+short-lived and not tied to a person, with the same permission.
+
+`orbitbits/packaging` itself only needs to read runs and artifacts of public source
+repositories.
 
 ## Domain note
 
@@ -57,7 +145,9 @@ This repository publishes one static GitHub Pages tree at
   `repodata/` plus architecture-specific repositories such as `x86_64/`
 - `https://packages.orbitbits.com/keys/` contains the single OrbitBits package
   signing public key
-- `orbitbits.list` and `orbitbits.repo` client configuration files
+- `https://packages.orbitbits.com/arch/x86_64/` is the pacman repository
+- `orbitbits.list`, `orbitbits.repo` and `arch/orbitbits.conf` client
+  configuration files
 
 GitHub Pages stores a single `CNAME` file per repository, so this repository is
 configured for `packages.orbitbits.com`.

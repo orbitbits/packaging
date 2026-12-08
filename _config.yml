@@ -10,6 +10,7 @@ include:
 keep_files:
   - deb
   - rpm
+  - arch
   - keys
   - CNAME
 
@@ -22,6 +23,7 @@ exclude:
   - public/
   - tools/
   - tmp/
+  - tmp-arch/
   - tmp-artifacts/
   - tmp-debs/
   - tmp-rpms/

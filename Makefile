@@ -2,7 +2,7 @@ BRANCH := $(shell git branch --show-current 2>/dev/null || echo "unknown")
 REMOTES := $(shell git remote 2>/dev/null || echo "")
 .DEFAULT_GOAL := help
 
-.PHONY: help build apt rpm index jekyll-build jekyll-serve clean serve push push-lease
+.PHONY: help build apt rpm arch test index jekyll-build jekyll-serve clean serve push push-lease
 
 help:
 	@echo "Options:"
@@ -10,6 +10,8 @@ help:
 	@echo "  make build      -> Build package repositories and Jekyll site into public/"
 	@echo "  make apt        -> Build only the APT repository"
 	@echo "  make rpm        -> Build only the RPM repository"
+	@echo "  make arch       -> Build only the pacman repository"
+	@echo "  make test       -> Test the pacman repository tooling"
 	@echo "  make index      -> Generate directory index.html files"
 	@echo "  make jekyll-build -> Build only the Jekyll site"
 	@echo "  make jekyll-serve -> Serve Jekyll locally"
@@ -28,6 +30,13 @@ apt:
 
 rpm:
 	@ruby tools/rb/build_rpm_repo.rb
+
+arch:
+	@ruby tools/rb/build_arch_repo.rb
+
+test:
+	@ruby tools/test/validate_request_test.rb
+	@ruby tools/test/arch_repo_test.rb
 
 index:
 	@$(MAKE) jekyll-build

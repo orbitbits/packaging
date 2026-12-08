@@ -8,6 +8,7 @@ public/
 gh-pages-current/
 tmp-debs/
 tmp-rpms/
+tmp-arch/
 tmp-artifacts/
 vendor/bundle/
 *.tmp
