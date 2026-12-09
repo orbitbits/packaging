@@ -1,7 +1,6 @@
 {% assign brand = site.data.generic.brand %}
 {% assign packages = site.data.generic.packages %}
 {% assign contact = site.data.generic.contact %}
-{% assign author = site.data.generic.author %}
 {% assign current_year = site.time | date: "%Y" %}
 
 <footer class="py-5 mt-auto footer">
@@ -15,7 +14,7 @@
             alt="{{ brand.name }}"
             width="50"
             loading="lazy">
-          <span class="footer-brand__text brand__text">rbit<span class="brand__text__bits">Bits</span></span>
+          <span class="footer-brand__text brand__text notranslate" translate="no">rbit<span class="brand__text__bits">Bits</span></span>
         </a>
 
         <p class="description">{{ packages.description }}</p>
@@ -66,14 +65,16 @@
           <li class="nav-item mb-2">
             <a href="https://orbitbits.com/legal/terms/" class="nav-link d-inline-block p-0 links">Terms of Service</a>
           </li>
+          <li class="nav-item mb-2">
+            <a href="https://orbitbits.com/legal/cookies/" class="nav-link d-inline-block p-0 links">Cookie Policy</a>
+          </li>
         </ul>
       </div>
     </div>
 
     <div class="d-flex justify-content-center pt-4 mt-4 border-top">
       <p class="text-center mb-0">
-        &copy; {{ current_year }} {{ brand.name }}. Created by
-        <a class="links" href="{{ author.url }}" target="_blank" rel="noopener noreferrer">{{ author.name }}</a>.
+        &copy; {{ current_year }} <span class="notranslate" translate="no">{{ brand.name }}</span>. All rights reserved.
       </p>
     </div>
   </div>

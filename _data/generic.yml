@@ -4,10 +4,6 @@ brand:
   logo_dark: "https://raw.githubusercontent.com/orbitbits/orbitbits-logo/refs/heads/main/svg/site/orbitbits-transparent-dark.svg"
   logo_light: "https://raw.githubusercontent.com/orbitbits/orbitbits-logo/refs/heads/main/svg/site/orbitbits-transparent-light.svg"
 
-author:
-  name: "William C. Canin"
-  url: "https://williamcanin.github.io"
-
 contact:
   email: "contact@orbitbits.com"
 
@@ -77,21 +73,51 @@ packages:
   description: "Central APT, RPM and pacman repositories for OrbitBits Linux packages."
   base_url: "https://packages.orbitbits.com"
   key_url: "https://packages.orbitbits.com/keys/orbitbits.gpg"
+  key_fingerprint: "DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368"
+  source_url: "https://github.com/orbitbits/packaging"
   repositories:
     - name: "APT"
+      subtitle: "Debian, Ubuntu and derivatives"
+      icon: "bi bi-box-seam"
       path: "/deb/"
       metadata:
         - "/deb/dists/stable/main/binary-amd64/Packages.gz"
         - "/deb/dists/stable/Release"
       config: "/deb/orbitbits.list"
+      setup: |
+        curl -fsSL https://packages.orbitbits.com/keys/orbitbits.gpg \
+          | sudo gpg --dearmor -o /usr/share/keyrings/orbitbits.gpg
+
+        echo "deb [signed-by=/usr/share/keyrings/orbitbits.gpg] https://packages.orbitbits.com/deb stable main" \
+          | sudo tee /etc/apt/sources.list.d/orbitbits.list
+
+        sudo apt update
+        sudo apt install <package>
     - name: "RPM"
+      subtitle: "Fedora, RHEL and openSUSE"
+      icon: "bi bi-box2"
       path: "/rpm/"
       metadata:
         - "/rpm/repodata/repomd.xml"
       config: "/rpm/orbitbits.repo"
+      setup: |
+        sudo rpm --import https://packages.orbitbits.com/keys/orbitbits.gpg
+        sudo dnf config-manager addrepo --from-repofile=https://packages.orbitbits.com/rpm/orbitbits.repo
+        sudo dnf install <package>
     - name: "Arch Linux"
+      subtitle: "Arch Linux and derivatives"
+      icon: "bi bi-archive"
       path: "/arch/"
       metadata:
         - "/arch/x86_64/orbitbits.db"
         - "/arch/x86_64/orbitbits.files"
       config: "/arch/orbitbits.conf"
+      setup: |
+        curl -fsSL https://packages.orbitbits.com/keys/orbitbits.gpg -o /tmp/orbitbits.gpg
+        gpg --show-keys --with-fingerprint /tmp/orbitbits.gpg
+        # Continue only if the fingerprint matches the signing key below
+        sudo pacman-key --add /tmp/orbitbits.gpg
+        sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+
+        curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf | sudo tee -a /etc/pacman.conf
+        sudo pacman -Syu <package>

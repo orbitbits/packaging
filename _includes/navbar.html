@@ -16,19 +16,21 @@
             loading="lazy">
         </a>
       </div>
-      <div class="navbar-default__brand-text">
+      <div class="navbar-default__brand-text notranslate" translate="no">
         <a class="navbar-default__brand-text-link brand__text" href="{{ brand.url }}">
           rbit<span class="brand__text__bits">Bits</span>
         </a>
       </div>
     </div>
 
-    <div class="d-none d-lg-flex navbar-default__nav-right">
+    <ul class="d-none d-lg-flex navbar-default__nav-right">
       {% for item in nav_items %}
+        {% if item.href == "/" %}{% if page.url == "/" or page.url == "/index.html" %}{% assign active = true %}{% else %}{% assign active = false %}{% endif %}{% else %}{% assign prefix_size = item.href | size %}{% assign url_prefix = page.url | slice: 0, prefix_size %}{% if url_prefix == item.href %}{% assign active = true %}{% else %}{% assign active = false %}{% endif %}{% endif %}
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block{% if active %} active{% endif %}"
             href="{{ item.href | relative_url }}"
+            {% if active %}aria-current="page"{% endif %}
             aria-label="{{ item.aria_label }}"
             title="{{ item.title }}"
             {% if item.external %}target="_blank" rel="noopener noreferrer"{% endif %}>
@@ -36,7 +38,7 @@
           </a>
         </li>
       {% endfor %}
-    </div>
+    </ul>
 
     <div class="d-lg-none navbar-default__mobile">
       <button
@@ -61,10 +63,12 @@
   <div class="offcanvas-body p-0">
     <ul class="list-unstyled menu-mobile__list">
       {% for item in nav_items %}
+        {% if item.href == "/" %}{% if page.url == "/" or page.url == "/index.html" %}{% assign active = true %}{% else %}{% assign active = false %}{% endif %}{% else %}{% assign prefix_size = item.href | size %}{% assign url_prefix = page.url | slice: 0, prefix_size %}{% if url_prefix == item.href %}{% assign active = true %}{% else %}{% assign active = false %}{% endif %}{% endif %}
         <li class="nav-item">
           <a
-            class="nav-link d-flex align-items-center"
+            class="nav-link d-flex align-items-center{% if active %} active{% endif %}"
             href="{{ item.href | relative_url }}"
+            {% if active %}aria-current="page"{% endif %}
             aria-label="{{ item.aria_label }}"
             title="{{ item.title }}"
             {% if item.external %}target="_blank" rel="noopener noreferrer"{% endif %}>

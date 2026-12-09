@@ -1,0 +1,96 @@
+---
+layout: default
+title: "OrbitBits Packages"
+---
+
+{% assign packages = site.data.generic.packages %}
+
+<section class="hero">
+  <span class="hero__badge"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Signed repositories</span>
+  <h1 class="hero__title">{{ packages.title }}</h1>
+  <p class="hero__lead">{{ packages.description }}</p>
+  <div class="hero__actions">
+    <a class="btn btn-primary" href="{{ packages.key_url }}">
+      <i class="bi bi-key-fill" aria-hidden="true"></i> Download public key
+    </a>
+    <a class="btn btn-outline-primary" href="{{ packages.source_url }}" target="_blank" rel="noopener noreferrer">
+      <i class="bi bi-github" aria-hidden="true"></i> Browse on GitHub
+    </a>
+  </div>
+</section>
+
+<section class="repositories" aria-labelledby="repositories-title">
+  <h2 id="repositories-title" class="section-title">Repositories</h2>
+
+  {% for repository in packages.repositories %}
+    <article class="repo-card">
+      <div class="repo-card__info">
+        <div class="repo-card__head">
+          <span class="repo-card__icon"><i class="{{ repository.icon }}" aria-hidden="true"></i></span>
+          <div>
+            <h3 class="repo-card__title">{{ repository.name }}</h3>
+            <p class="repo-card__subtitle">{{ repository.subtitle }}</p>
+          </div>
+        </div>
+
+        <div class="repo-card__links">
+          <a class="btn btn-outline-primary btn-sm" href="{{ repository.path | relative_url }}">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i> Browse
+          </a>
+          {% if repository.config %}
+            <a class="repo-card__link" href="{{ repository.config | relative_url }}">
+              <i class="bi bi-file-earmark-code" aria-hidden="true"></i> Client configuration
+            </a>
+          {% endif %}
+        </div>
+
+        <p class="repo-card__label">Metadata</p>
+        <ul class="repo-card__metadata">
+          {% for metadata in repository.metadata %}
+            <li><a href="{{ metadata | relative_url }}"><code>{{ metadata }}</code></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="repo-card__setup">
+        <p class="repo-card__label">Quick setup</p>
+        <div class="command-block">
+          <div class="command-block__bar">
+            <span>Shell</span>
+            <button type="button" class="command-block__copy" data-copy aria-label="Copy {{ repository.name }} setup commands">
+              <i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span>
+            </button>
+          </div>
+          <pre><code>{{ repository.setup | strip | escape }}</code></pre>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="signing-key" aria-labelledby="signing-key-title">
+  <h2 id="signing-key-title" class="section-title">Signing key</h2>
+  <div class="signing-key__card">
+    <div class="signing-key__info">
+      <p class="mb-2">Packages and repository metadata are signed with the OrbitBits release key. Check the fingerprint before you trust it.</p>
+      <p class="repo-card__label">Fingerprint</p>
+      <p class="signing-key__fingerprint"><code>{{ packages.key_fingerprint }}</code></p>
+      <a class="btn btn-primary" href="{{ packages.key_url }}">
+        <i class="bi bi-download" aria-hidden="true"></i> Download public key
+      </a>
+    </div>
+    <div class="signing-key__verify">
+      <p class="repo-card__label">Verify</p>
+      <div class="command-block">
+        <div class="command-block__bar">
+          <span>Shell</span>
+          <button type="button" class="command-block__copy" data-copy aria-label="Copy key verification commands">
+            <i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span>
+          </button>
+        </div>
+        <pre><code>curl -fsSL {{ packages.key_url }} -o orbitbits.gpg
+gpg --show-keys --with-fingerprint orbitbits.gpg</code></pre>
+      </div>
+    </div>
+  </div>
+</section>

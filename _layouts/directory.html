@@ -7,35 +7,56 @@
     {% include navbar.html %}
     <main class="flex-shrink-0 main">
       <div class="container py-5">
-        <div class="row mb-4">
-          <div class="col-lg-9">
-            <p class="text-uppercase text-muted small fw-semibold mb-2">Package directory</p>
-            <h1 class="display-6 fw-bold mb-0">Index of {{ page.directory_path }}</h1>
-          </div>
+        <div class="directory-head">
+          <p class="directory-head__eyebrow">Package directory</p>
+          <h1 class="directory-head__title">
+            <span class="visually-hidden">Index of </span>
+            <span class="directory-path">
+              <a href="{{ "/" | relative_url }}" aria-label="Packages home"><i class="bi bi-house-door" aria-hidden="true"></i></a>
+              {% assign parts = page.directory_path | split: "/" %}
+              {% assign crumb = "/" %}
+              {% for part in parts %}
+                {% if part != "" %}
+                  {% assign crumb = crumb | append: part | append: "/" %}
+                  <span class="directory-path__sep" aria-hidden="true">/</span>
+                  {% if forloop.last %}
+                    <span aria-current="page">{{ part }}</span>
+                  {% else %}
+                    <a href="{{ crumb | relative_url }}">{{ part }}</a>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </span>
+          </h1>
         </div>
 
         <div class="table-responsive directory-table-wrap">
-          <table class="table table-hover align-middle directory-table" data-sortable-table>
+          <table class="table align-middle directory-table" data-sortable-table>
             <thead>
               <tr>
-                <th><button type="button" data-sort-key="name">Name</button></th>
-                <th><button type="button" data-sort-key="size">Size</button></th>
-                <th><button type="button" data-sort-key="date">Date</button></th>
+                <th scope="col"><button type="button" data-sort-key="name">Name <i class="bi bi-chevron-expand" aria-hidden="true"></i></button></th>
+                <th scope="col" class="directory-table__num"><button type="button" data-sort-key="size">Size <i class="bi bi-chevron-expand" aria-hidden="true"></i></button></th>
+                <th scope="col" class="directory-table__num"><button type="button" data-sort-key="date">Date <i class="bi bi-chevron-expand" aria-hidden="true"></i></button></th>
               </tr>
             </thead>
             <tbody>
               {% if page.parent_path %}
                 <tr data-name="../" data-size="-1" data-date="0">
-                  <td><a href="{{ page.parent_path }}">../</a></td>
-                  <td>-</td>
-                  <td>-</td>
+                  <td><a class="directory-table__entry" href="{{ page.parent_path }}"><i class="bi bi-arrow-90deg-up" aria-hidden="true"></i>../</a></td>
+                  <td class="directory-table__num">-</td>
+                  <td class="directory-table__num">-</td>
                 </tr>
               {% endif %}
               {% for entry in page.entries %}
+                {% assign last_char = entry.label | slice: -1 %}
                 <tr data-name="{{ entry.name | downcase | escape }}" data-size="{{ entry.sort_size }}" data-date="{{ entry.sort_date }}">
-                  <td><a href="{{ entry.href }}">{{ entry.label }}</a></td>
-                  <td>{{ entry.size }}</td>
-                  <td>{{ entry.date }}</td>
+                  <td>
+                    <a class="directory-table__entry" href="{{ entry.href }}">
+                      {% if last_char == "/" %}<i class="bi bi-folder-fill directory-table__folder" aria-hidden="true"></i>{% else %}<i class="bi bi-file-earmark" aria-hidden="true"></i>{% endif %}{{ entry.label }}
+                    </a>
+                  </td>
+                  <td class="directory-table__num">{{ entry.size }}</td>
+                  <td class="directory-table__num">{{ entry.date }}</td>
                 </tr>
               {% endfor %}
             </tbody>

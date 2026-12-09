@@ -2,6 +2,11 @@ document.querySelectorAll("[data-sortable-table]").forEach((table) => {
   const tbody = table.querySelector("tbody");
   const buttons = table.querySelectorAll("[data-sort-key]");
 
+  const setIcon = (button, name) => {
+    const icon = button.querySelector(".bi");
+    if (icon) icon.className = `bi ${name}`;
+  };
+
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
       const key = button.dataset.sortKey;
@@ -28,10 +33,40 @@ document.querySelectorAll("[data-sortable-table]").forEach((table) => {
 
       buttons.forEach((otherButton) => {
         otherButton.removeAttribute("aria-sort");
+        setIcon(otherButton, "bi-chevron-expand");
       });
       button.setAttribute("aria-sort", direction === "asc" ? "ascending" : "descending");
+      setIcon(button, direction === "asc" ? "bi-arrow-up" : "bi-arrow-down");
 
       tbody.replaceChildren(...parentRows, ...sortableRows);
     });
+  });
+});
+
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  const label = button.querySelector("span");
+  const icon = button.querySelector(".bi");
+  let timer;
+
+  button.addEventListener("click", async () => {
+    const code = button.closest(".command-block")?.querySelector("code");
+    if (!code || !navigator.clipboard) return;
+
+    try {
+      await navigator.clipboard.writeText(code.textContent.trim());
+    } catch {
+      return;
+    }
+
+    button.classList.add("is-copied");
+    if (label) label.textContent = "Copied";
+    if (icon) icon.className = "bi bi-check2";
+
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      button.classList.remove("is-copied");
+      if (label) label.textContent = "Copy";
+      if (icon) icon.className = "bi bi-clipboard";
+    }, 1800);
   });
 });
