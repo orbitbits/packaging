@@ -4,40 +4,40 @@ Hash: SHA512
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Tue, 08 Dec 2026 21:52:20 +0000
+Date: Wed, 09 Dec 2026 05:08:57 +0000
 Description: APT repository for OrbitBits packages
 Label: OrbitBits Package Repository
 Origin: OrbitBits
 Suite: stable
 MD5Sum:
- 73e0c03f17b6fa4b3b73f13cacc80c4f             1522 Release
+ 2334da7a7a4ef7723b4a52c8010e21a3             1522 Release
  03765a073e914f3636bd680f07da4c8f             5180 main/binary-amd64/Packages
- 256ba16f87f6b47066ca1285788aadb0             1158 main/binary-amd64/Packages.gz
+ 74b4237640a3e1a215a18568dd0e4791             1158 main/binary-amd64/Packages.gz
 SHA1:
- 77915072389bd82b984729939b9809bd55c249bd             1522 Release
+ 66e4c5247d9698e0f97baaa4d9ed392f46ced356             1522 Release
  3a4b3499f2c08910f46013cc396e22ab54cffbb9             5180 main/binary-amd64/Packages
- a6fc5f66ab020e40308a5a4406cb1fd8f8a314e4             1158 main/binary-amd64/Packages.gz
+ 1fd3e7265cec77666ff5b821579006178f89da67             1158 main/binary-amd64/Packages.gz
 SHA256:
- 9b5ae30fade0976b1ecf3ce193864c0eca204286ee942b123ba0bb004b7cf1a8             1522 Release
+ 57224d030b94df6b469a0e861e945b98465a4b40debe851a86daef455e0420b3             1522 Release
  cc38183964ddb81c498d5002dc111943d8c4ecec8c00d1bf709993bd0d9cd0a5             5180 main/binary-amd64/Packages
- 0fad75d4316da173f0b283a99411bcb1dee0547a9918f9a4b4ea8704223c8e32             1158 main/binary-amd64/Packages.gz
+ b93f7cbfaf09420279004575f161b31005b7090d54858096087cdb21f03e5ea9             1158 main/binary-amd64/Packages.gz
 SHA512:
- 8dd80f2c17fe5b3f3ec05da4c0496c27fd952c656278d09e45107b15c444dc5ffb5776962c5c6b34fd94475742356812bf6d580c6f9b3ebe97fc8fcd955573b7             1522 Release
+ 7947d19c3f6a68e62d86723e13a107b2be2dfafe42b84feed2172228fde1fd5f5c1a7e29c2c6ead5423b893ead5949895bf8a5706800b1ad8cdd2822087fc0ef             1522 Release
  38318afdf414fa2ec453bcf7b4612f6c182ad6a78aa7bd73164b20afcdf2a4789152cd913f8cd667540071280bfb21b74815789bf817304914b54a11b3f8ad07             5180 main/binary-amd64/Packages
- 138d8c1391dbf4542932c9eb4be7a9187f328d643f8133a9a6351ab0c9a0f6e165d9be11ac5fb23183cc9759c389a60c5a39d3ceb3c089809ac7fab1bf2c0e13             1158 main/binary-amd64/Packages.gz
+ 9d9ea703dd42093e1c27d844a4e02b86bdc5a06daecc7f129d358e658ee58f8a18b9b561baa96c8e2a4d47591d411ed5216b92a24892fc08c695963451c8dce4             1158 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEE3igUnoKkblGCxC5xb8SQYTAgM2gFAmsYfBQACgkQb8SQYTAg
-M2jsIxAAm+QgytdBIPGVmaV7jBDb1FAH1PyEIK3ecGcghh/npZWe9EwcehlTyrhV
-q7Z5ff5O7U+oLP84SVRNnbW9z/PyvWpkQ5s+/K3uxNlcGhnkwqYep5oAymGYnRhw
-5QR9fCPKgVBHjax6301LhEbZc32emXXswQpdm0fi/ewWz/ChPw+OZlw+63skPQBs
-bOODQingXJiRFk/y3KNn/SsMRkVFV+A00APYpYdnweiu5VPsHXMYoWY0es/4T6Wr
-5z/Gk43wARiLcLmx2PYMepfUe1FhBTZn+dH4PlGKkjrWSxFwd1AEvOOFF/BpMno6
-bBBpJsbmeWnxWtnxo4XaI61ucMrZ2YRpjBaU9ouXIhvE3qqplcJU++lqCSvX52Mb
-ybi9sNPJZYeMiqyRmwfp3oHAb+/iZ3hTZsoo/i72CIJkVIJ4BsEyT07jtSSea3fx
-sTIc0pvXKuJfN7Z4Czs5s65/J7uZftgCsoEhq3YDSip5Ukai2z1z+Gqh+W3WQXwQ
-q1X3Ec9E5CCf0Rl5FIR1NmR9yQ4ysS97ekDFSAiCtB4cnAcR/kQWT7TVWdoYD7Hb
-Xjh8lPGkxUg8fohKf+LA3+dcJe7ZNMymX6DAVHjRrW3o4aTZ4yuLTRMGufEcadwO
-X1iJnrivoSO3BDwFHvvbdA4xPn0s0EYaON5vx2TSYr7czXrSgOQ=
-=FcCi
+iQIzBAEBCgAdFiEE3igUnoKkblGCxC5xb8SQYTAgM2gFAmsY4mkACgkQb8SQYTAg
+M2hPGRAAu5HeNExO7dD5B45CFMV4rHEg4nn54DYOBwkR/OETELFYXGZ/kg/ax/qI
+qq/lO42TTFeVKuAFtomwNhNpbb7VwpIM68i+T82q1yGfzYMiTiBK1aRK3MIlYRXq
+mXDsKvDcPe2+p+qbktBETr2KEAADU08NDgn6LNBaTKwxtt1YrsNha3LN8CRub/F0
+W0sDfsVkVLbkP8VaEVtfjW6uqc8hjU7qOpVEBzUtgvjq+QYmzrfz1Pw+AIeyvTGs
+khcLBzhWPal0D5KenZhvXZi823XaXBmzpSZoeRYErlzUAqbVCxMkMUZKUCobKhOh
+l/mo53MTg5+bVQ0Gjd+UV/aeTvJgY+lPg00wpeUrk4nj2YWldB2MifbPzpgEdeD+
+NopdSLWB40Mbwq90qBvyaecI//UPZqeDl3BoE0DAD226mlNAiSZw4P6ZgA24AHyo
+fW0BK0mZn/vn5zxUBrPwODkUSm+cdSZIMatc5BLdXNQgQ5Q8JLRmmgWYODiczLjJ
+wRD2x4PVK3uSYmxEKmTBOlmK9fXnpYxygJ/UAdI+GuMnSXAXH/vFv7rkz/xwT/jd
+zbDwMY5+8Y8zupE6HDHUnNe8kTuRypm4HwoOghMlsQo3gZABlhNBdXOMhh/1lpGO
+kiRJTtI3zie78D8feriS5nrOXeVOgBM5P6+I9f/Rbn2UQ2xTiJI=
+=AGDz
 -----END PGP SIGNATURE-----

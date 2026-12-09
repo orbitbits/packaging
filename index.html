@@ -61,19 +61,21 @@
             loading="lazy">
         </a>
       </div>
-      <div class="navbar-default__brand-text">
+      <div class="navbar-default__brand-text notranslate" translate="no">
         <a class="navbar-default__brand-text-link brand__text" href="https://orbitbits.com">
           rbit<span class="brand__text__bits">Bits</span>
         </a>
       </div>
     </div>
 
-    <div class="d-none d-lg-flex navbar-default__nav-right">
+    <ul class="d-none d-lg-flex navbar-default__nav-right">
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block active"
             href="/"
+            aria-current="page"
             aria-label="Packages home"
             title="Packages home"
             >
@@ -81,10 +83,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/deb/"
+            
             aria-label="APT repository"
             title="APT repository"
             >
@@ -92,10 +96,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/rpm/"
+            
             aria-label="RPM repository"
             title="RPM repository"
             >
@@ -103,10 +109,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/arch/"
+            
             aria-label="Arch Linux repository"
             title="Arch Linux repository"
             >
@@ -114,10 +122,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/keys/orbitbits.gpg"
+            
             aria-label="OrbitBits GPG key"
             title="OrbitBits GPG key"
             >
@@ -125,10 +135,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="https://github.com/orbitbits/packaging"
+            
             aria-label="Packaging repository on GitHub"
             title="Packaging repository on GitHub"
             target="_blank" rel="noopener noreferrer">
@@ -136,7 +148,7 @@
           </a>
         </li>
       
-    </div>
+    </ul>
 
     <div class="d-lg-none navbar-default__mobile">
       <button
@@ -161,10 +173,12 @@
   <div class="offcanvas-body p-0">
     <ul class="list-unstyled menu-mobile__list">
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-flex align-items-center"
+            class="nav-link d-flex align-items-center active"
             href="/"
+            aria-current="page"
             aria-label="Packages home"
             title="Packages home"
             >
@@ -172,10 +186,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/deb/"
+            
             aria-label="APT repository"
             title="APT repository"
             >
@@ -183,10 +199,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/rpm/"
+            
             aria-label="RPM repository"
             title="RPM repository"
             >
@@ -194,10 +212,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/arch/"
+            
             aria-label="Arch Linux repository"
             title="Arch Linux repository"
             >
@@ -205,10 +225,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/keys/orbitbits.gpg"
+            
             aria-label="OrbitBits GPG key"
             title="OrbitBits GPG key"
             >
@@ -216,10 +238,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="https://github.com/orbitbits/packaging"
+            
             aria-label="Packaging repository on GitHub"
             title="Packaging repository on GitHub"
             target="_blank" rel="noopener noreferrer">
@@ -234,105 +258,206 @@
     <main class="flex-shrink-0 main">
       <div class="container py-5">
         
-<h1 id="orbitbits-packages">OrbitBits Packages</h1>
 
-<p class="lead text-muted">Central APT, RPM and pacman repositories for OrbitBits Linux packages.</p>
+<section class="hero">
+  <span class="hero__badge"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Signed repositories</span>
+  <h1 class="hero__title">OrbitBits Packages</h1>
+  <p class="hero__lead">Central APT, RPM and pacman repositories for OrbitBits Linux packages.</p>
+  <div class="hero__actions">
+    <a class="btn btn-primary" href="https://packages.orbitbits.com/keys/orbitbits.gpg">
+      <i class="bi bi-key-fill" aria-hidden="true"></i> Download public key
+    </a>
+    <a class="btn btn-outline-primary" href="https://github.com/orbitbits/packaging" target="_blank" rel="noopener noreferrer">
+      <i class="bi bi-github" aria-hidden="true"></i> Browse on GitHub
+    </a>
+  </div>
+</section>
 
-<div class="row g-4 mt-2">
+<section class="repositories" aria-labelledby="repositories-title">
+  <h2 id="repositories-title" class="section-title">Repositories</h2>
 
-  <div class="col-12 col-lg-6">
-    <section class="repository-panel h-100">
-      <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-        <h2 class="h4 mb-0">APT</h2>
-        <a class="btn btn-outline-primary btn-sm" href="/deb/">
-          Browse
-        </a>
+  
+    <article class="repo-card">
+      <div class="repo-card__info">
+        <div class="repo-card__head">
+          <span class="repo-card__icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+          <div>
+            <h3 class="repo-card__title">APT</h3>
+            <p class="repo-card__subtitle">Debian, Ubuntu and derivatives</p>
+          </div>
+        </div>
+
+        <div class="repo-card__links">
+          <a class="btn btn-outline-primary btn-sm" href="/deb/">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i> Browse
+          </a>
+          
+            <a class="repo-card__link" href="/deb/orbitbits.list">
+              <i class="bi bi-file-earmark-code" aria-hidden="true"></i> Client configuration
+            </a>
+          
+        </div>
+
+        <p class="repo-card__label">Metadata</p>
+        <ul class="repo-card__metadata">
+          
+            <li><a href="/deb/dists/stable/main/binary-amd64/Packages.gz"><code>/deb/dists/stable/main/binary-amd64/Packages.gz</code></a></li>
+          
+            <li><a href="/deb/dists/stable/Release"><code>/deb/dists/stable/Release</code></a></li>
+          
+        </ul>
       </div>
 
-      
-        <p class="mb-3">
-          <a href="/deb/orbitbits.list">Client configuration</a>
-        </p>
-      
+      <div class="repo-card__setup">
+        <p class="repo-card__label">Quick setup</p>
+        <div class="command-block">
+          <div class="command-block__bar">
+            <span>Shell</span>
+            <button type="button" class="command-block__copy" data-copy aria-label="Copy APT setup commands">
+              <i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span>
+            </button>
+          </div>
+          <pre><code>curl -fsSL https://packages.orbitbits.com/keys/orbitbits.gpg \
+  | sudo gpg --dearmor -o /usr/share/keyrings/orbitbits.gpg
 
-      <ul class="list-unstyled mb-0">
-        
-          <li class="mb-2">
-            <a href="/deb/dists/stable/main/binary-amd64/Packages.gz"><code>/deb/dists/stable/main/binary-amd64/Packages.gz</code></a>
-          </li>
-        
-          <li class="mb-2">
-            <a href="/deb/dists/stable/Release"><code>/deb/dists/stable/Release</code></a>
-          </li>
-        
-      </ul>
-    </section>
-  </div>
+echo &quot;deb [signed-by=/usr/share/keyrings/orbitbits.gpg] https://packages.orbitbits.com/deb stable main&quot; \
+  | sudo tee /etc/apt/sources.list.d/orbitbits.list
 
-  <div class="col-12 col-lg-6">
-    <section class="repository-panel h-100">
-      <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-        <h2 class="h4 mb-0">RPM</h2>
-        <a class="btn btn-outline-primary btn-sm" href="/rpm/">
-          Browse
-        </a>
+sudo apt update
+sudo apt install &lt;package&gt;</code></pre>
+        </div>
+      </div>
+    </article>
+  
+    <article class="repo-card">
+      <div class="repo-card__info">
+        <div class="repo-card__head">
+          <span class="repo-card__icon"><i class="bi bi-box2" aria-hidden="true"></i></span>
+          <div>
+            <h3 class="repo-card__title">RPM</h3>
+            <p class="repo-card__subtitle">Fedora, RHEL and openSUSE</p>
+          </div>
+        </div>
+
+        <div class="repo-card__links">
+          <a class="btn btn-outline-primary btn-sm" href="/rpm/">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i> Browse
+          </a>
+          
+            <a class="repo-card__link" href="/rpm/orbitbits.repo">
+              <i class="bi bi-file-earmark-code" aria-hidden="true"></i> Client configuration
+            </a>
+          
+        </div>
+
+        <p class="repo-card__label">Metadata</p>
+        <ul class="repo-card__metadata">
+          
+            <li><a href="/rpm/repodata/repomd.xml"><code>/rpm/repodata/repomd.xml</code></a></li>
+          
+        </ul>
       </div>
 
-      
-        <p class="mb-3">
-          <a href="/rpm/orbitbits.repo">Client configuration</a>
-        </p>
-      
+      <div class="repo-card__setup">
+        <p class="repo-card__label">Quick setup</p>
+        <div class="command-block">
+          <div class="command-block__bar">
+            <span>Shell</span>
+            <button type="button" class="command-block__copy" data-copy aria-label="Copy RPM setup commands">
+              <i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span>
+            </button>
+          </div>
+          <pre><code>sudo rpm --import https://packages.orbitbits.com/keys/orbitbits.gpg
+sudo dnf config-manager addrepo --from-repofile=https://packages.orbitbits.com/rpm/orbitbits.repo
+sudo dnf install &lt;package&gt;</code></pre>
+        </div>
+      </div>
+    </article>
+  
+    <article class="repo-card">
+      <div class="repo-card__info">
+        <div class="repo-card__head">
+          <span class="repo-card__icon"><i class="bi bi-archive" aria-hidden="true"></i></span>
+          <div>
+            <h3 class="repo-card__title">Arch Linux</h3>
+            <p class="repo-card__subtitle">Arch Linux and derivatives</p>
+          </div>
+        </div>
 
-      <ul class="list-unstyled mb-0">
-        
-          <li class="mb-2">
-            <a href="/rpm/repodata/repomd.xml"><code>/rpm/repodata/repomd.xml</code></a>
-          </li>
-        
-      </ul>
-    </section>
-  </div>
+        <div class="repo-card__links">
+          <a class="btn btn-outline-primary btn-sm" href="/arch/">
+            <i class="bi bi-folder2-open" aria-hidden="true"></i> Browse
+          </a>
+          
+            <a class="repo-card__link" href="/arch/orbitbits.conf">
+              <i class="bi bi-file-earmark-code" aria-hidden="true"></i> Client configuration
+            </a>
+          
+        </div>
 
-  <div class="col-12 col-lg-6">
-    <section class="repository-panel h-100">
-      <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-        <h2 class="h4 mb-0">Arch Linux</h2>
-        <a class="btn btn-outline-primary btn-sm" href="/arch/">
-          Browse
-        </a>
+        <p class="repo-card__label">Metadata</p>
+        <ul class="repo-card__metadata">
+          
+            <li><a href="/arch/x86_64/orbitbits.db"><code>/arch/x86_64/orbitbits.db</code></a></li>
+          
+            <li><a href="/arch/x86_64/orbitbits.files"><code>/arch/x86_64/orbitbits.files</code></a></li>
+          
+        </ul>
       </div>
 
-      
-        <p class="mb-3">
-          <a href="/arch/orbitbits.conf">Client configuration</a>
-        </p>
-      
+      <div class="repo-card__setup">
+        <p class="repo-card__label">Quick setup</p>
+        <div class="command-block">
+          <div class="command-block__bar">
+            <span>Shell</span>
+            <button type="button" class="command-block__copy" data-copy aria-label="Copy Arch Linux setup commands">
+              <i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span>
+            </button>
+          </div>
+          <pre><code>curl -fsSL https://packages.orbitbits.com/keys/orbitbits.gpg -o /tmp/orbitbits.gpg
+gpg --show-keys --with-fingerprint /tmp/orbitbits.gpg
+# Continue only if the fingerprint matches the signing key below
+sudo pacman-key --add /tmp/orbitbits.gpg
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
 
-      <ul class="list-unstyled mb-0">
-        
-          <li class="mb-2">
-            <a href="/arch/x86_64/orbitbits.db"><code>/arch/x86_64/orbitbits.db</code></a>
-          </li>
-        
-          <li class="mb-2">
-            <a href="/arch/x86_64/orbitbits.files"><code>/arch/x86_64/orbitbits.files</code></a>
-          </li>
-        
-      </ul>
-    </section>
+curl -fsSL https://packages.orbitbits.com/arch/orbitbits.conf | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu &lt;package&gt;</code></pre>
+        </div>
+      </div>
+    </article>
+  
+</section>
+
+<section class="signing-key" aria-labelledby="signing-key-title">
+  <h2 id="signing-key-title" class="section-title">Signing key</h2>
+  <div class="signing-key__card">
+    <div class="signing-key__info">
+      <p class="mb-2">Packages and repository metadata are signed with the OrbitBits release key. Check the fingerprint before you trust it.</p>
+      <p class="repo-card__label">Fingerprint</p>
+      <p class="signing-key__fingerprint"><code>DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368</code></p>
+      <a class="btn btn-primary" href="https://packages.orbitbits.com/keys/orbitbits.gpg">
+        <i class="bi bi-download" aria-hidden="true"></i> Download public key
+      </a>
+    </div>
+    <div class="signing-key__verify">
+      <p class="repo-card__label">Verify</p>
+      <div class="command-block">
+        <div class="command-block__bar">
+          <span>Shell</span>
+          <button type="button" class="command-block__copy" data-copy aria-label="Copy key verification commands">
+            <i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span>
+          </button>
+        </div>
+        <pre><code>curl -fsSL https://packages.orbitbits.com/keys/orbitbits.gpg -o orbitbits.gpg
+gpg --show-keys --with-fingerprint orbitbits.gpg</code></pre>
+      </div>
+    </div>
   </div>
-
-</div>
-
-<h2 id="signing-key">Signing Key</h2>
-
-<p><a class="btn btn-primary" href="https://packages.orbitbits.com/keys/orbitbits.gpg">Download OrbitBits public key</a></p>
+</section>
 
       </div>
     </main>
     
-
 
 
 
@@ -348,7 +473,7 @@
             alt="OrbitBits"
             width="50"
             loading="lazy">
-          <span class="footer-brand__text brand__text">rbit<span class="brand__text__bits">Bits</span></span>
+          <span class="footer-brand__text brand__text notranslate" translate="no">rbit<span class="brand__text__bits">Bits</span></span>
         </a>
 
         <p class="description">Central APT, RPM and pacman repositories for OrbitBits Linux packages.</p>
@@ -466,14 +591,16 @@
           <li class="nav-item mb-2">
             <a href="https://orbitbits.com/legal/terms/" class="nav-link d-inline-block p-0 links">Terms of Service</a>
           </li>
+          <li class="nav-item mb-2">
+            <a href="https://orbitbits.com/legal/cookies/" class="nav-link d-inline-block p-0 links">Cookie Policy</a>
+          </li>
         </ul>
       </div>
     </div>
 
     <div class="d-flex justify-content-center pt-4 mt-4 border-top">
       <p class="text-center mb-0">
-        &copy; 2026 OrbitBits. Created by
-        <a class="links" href="https://williamcanin.github.io" target="_blank" rel="noopener noreferrer">William C. Canin</a>.
+        &copy; 2026 <span class="notranslate" translate="no">OrbitBits</span>. All rights reserved.
       </p>
     </div>
   </div>

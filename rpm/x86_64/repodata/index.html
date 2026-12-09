@@ -61,19 +61,21 @@
             loading="lazy">
         </a>
       </div>
-      <div class="navbar-default__brand-text">
+      <div class="navbar-default__brand-text notranslate" translate="no">
         <a class="navbar-default__brand-text-link brand__text" href="https://orbitbits.com">
           rbit<span class="brand__text__bits">Bits</span>
         </a>
       </div>
     </div>
 
-    <div class="d-none d-lg-flex navbar-default__nav-right">
+    <ul class="d-none d-lg-flex navbar-default__nav-right">
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/"
+            
             aria-label="Packages home"
             title="Packages home"
             >
@@ -81,10 +83,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/deb/"
+            
             aria-label="APT repository"
             title="APT repository"
             >
@@ -92,10 +96,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block active"
             href="/rpm/"
+            aria-current="page"
             aria-label="RPM repository"
             title="RPM repository"
             >
@@ -103,10 +109,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/arch/"
+            
             aria-label="Arch Linux repository"
             title="Arch Linux repository"
             >
@@ -114,10 +122,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="/keys/orbitbits.gpg"
+            
             aria-label="OrbitBits GPG key"
             title="OrbitBits GPG key"
             >
@@ -125,10 +135,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-inline-block text-dark"
+            class="nav-link d-inline-block"
             href="https://github.com/orbitbits/packaging"
+            
             aria-label="Packaging repository on GitHub"
             title="Packaging repository on GitHub"
             target="_blank" rel="noopener noreferrer">
@@ -136,7 +148,7 @@
           </a>
         </li>
       
-    </div>
+    </ul>
 
     <div class="d-lg-none navbar-default__mobile">
       <button
@@ -161,10 +173,12 @@
   <div class="offcanvas-body p-0">
     <ul class="list-unstyled menu-mobile__list">
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/"
+            
             aria-label="Packages home"
             title="Packages home"
             >
@@ -172,10 +186,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/deb/"
+            
             aria-label="APT repository"
             title="APT repository"
             >
@@ -183,10 +199,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
-            class="nav-link d-flex align-items-center"
+            class="nav-link d-flex align-items-center active"
             href="/rpm/"
+            aria-current="page"
             aria-label="RPM repository"
             title="RPM repository"
             >
@@ -194,10 +212,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/arch/"
+            
             aria-label="Arch Linux repository"
             title="Arch Linux repository"
             >
@@ -205,10 +225,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="/keys/orbitbits.gpg"
+            
             aria-label="OrbitBits GPG key"
             title="OrbitBits GPG key"
             >
@@ -216,10 +238,12 @@
           </a>
         </li>
       
+        
         <li class="nav-item">
           <a
             class="nav-link d-flex align-items-center"
             href="https://github.com/orbitbits/packaging"
+            
             aria-label="Packaging repository on GitHub"
             title="Packaging repository on GitHub"
             target="_blank" rel="noopener noreferrer">
@@ -233,59 +257,116 @@
 
     <main class="flex-shrink-0 main">
       <div class="container py-5">
-        <div class="row mb-4">
-          <div class="col-lg-9">
-            <p class="text-uppercase text-muted small fw-semibold mb-2">Package directory</p>
-            <h1 class="display-6 fw-bold mb-0">Index of /rpm/x86_64/repodata/</h1>
-          </div>
+        <div class="directory-head">
+          <p class="directory-head__eyebrow">Package directory</p>
+          <h1 class="directory-head__title">
+            <span class="visually-hidden">Index of </span>
+            <span class="directory-path">
+              <a href="/" aria-label="Packages home"><i class="bi bi-house-door" aria-hidden="true"></i></a>
+              
+              
+              
+                
+              
+                
+                  
+                  <span class="directory-path__sep" aria-hidden="true">/</span>
+                  
+                    <a href="/rpm/">rpm</a>
+                  
+                
+              
+                
+                  
+                  <span class="directory-path__sep" aria-hidden="true">/</span>
+                  
+                    <a href="/rpm/x86_64/">x86_64</a>
+                  
+                
+              
+                
+                  
+                  <span class="directory-path__sep" aria-hidden="true">/</span>
+                  
+                    <span aria-current="page">repodata</span>
+                  
+                
+              
+            </span>
+          </h1>
         </div>
 
         <div class="table-responsive directory-table-wrap">
-          <table class="table table-hover align-middle directory-table" data-sortable-table>
+          <table class="table align-middle directory-table" data-sortable-table>
             <thead>
               <tr>
-                <th><button type="button" data-sort-key="name">Name</button></th>
-                <th><button type="button" data-sort-key="size">Size</button></th>
-                <th><button type="button" data-sort-key="date">Date</button></th>
+                <th scope="col"><button type="button" data-sort-key="name">Name <i class="bi bi-chevron-expand" aria-hidden="true"></i></button></th>
+                <th scope="col" class="directory-table__num"><button type="button" data-sort-key="size">Size <i class="bi bi-chevron-expand" aria-hidden="true"></i></button></th>
+                <th scope="col" class="directory-table__num"><button type="button" data-sort-key="date">Date <i class="bi bi-chevron-expand" aria-hidden="true"></i></button></th>
               </tr>
             </thead>
             <tbody>
               
                 <tr data-name="../" data-size="-1" data-date="0">
-                  <td><a href="/rpm/x86_64/">../</a></td>
-                  <td>-</td>
-                  <td>-</td>
+                  <td><a class="directory-table__entry" href="/rpm/x86_64/"><i class="bi bi-arrow-90deg-up" aria-hidden="true"></i>../</a></td>
+                  <td class="directory-table__num">-</td>
+                  <td class="directory-table__num">-</td>
                 </tr>
               
               
-                <tr data-name="1f769f261293d76ff505de47ebcc16d53e2a241fc0bc096dee9692779e452e56-other.xml.zst" data-size="611" data-date="1796766760">
-                  <td><a href="1f769f261293d76ff505de47ebcc16d53e2a241fc0bc096dee9692779e452e56-other.xml.zst">1f769f261293d76ff505de47ebcc16d53e2a241fc0bc096dee9692779e452e56-other.xml.zst</a></td>
-                  <td>611 B</td>
-                  <td>2026-12-08</td>
+                
+                <tr data-name="1f769f261293d76ff505de47ebcc16d53e2a241fc0bc096dee9692779e452e56-other.xml.zst" data-size="611" data-date="1796792940">
+                  <td>
+                    <a class="directory-table__entry" href="1f769f261293d76ff505de47ebcc16d53e2a241fc0bc096dee9692779e452e56-other.xml.zst">
+                      <i class="bi bi-file-earmark" aria-hidden="true"></i>1f769f261293d76ff505de47ebcc16d53e2a241fc0bc096dee9692779e452e56-other.xml.zst
+                    </a>
+                  </td>
+                  <td class="directory-table__num">611 B</td>
+                  <td class="directory-table__num">2026-12-09</td>
                 </tr>
               
-                <tr data-name="4057ceab38045cd23765b47c565d52df26d63ec3f3f865c9a9c23d137800198e-primary.xml.zst" data-size="1402" data-date="1796766760">
-                  <td><a href="4057ceab38045cd23765b47c565d52df26d63ec3f3f865c9a9c23d137800198e-primary.xml.zst">4057ceab38045cd23765b47c565d52df26d63ec3f3f865c9a9c23d137800198e-primary.xml.zst</a></td>
-                  <td>1.4 KB</td>
-                  <td>2026-12-08</td>
+                
+                <tr data-name="70d64f198fc44550ab9c0dd76916371af483b2ee7aba5ecce699be403b9062d3-filelists.xml.zst" data-size="558" data-date="1796792940">
+                  <td>
+                    <a class="directory-table__entry" href="70d64f198fc44550ab9c0dd76916371af483b2ee7aba5ecce699be403b9062d3-filelists.xml.zst">
+                      <i class="bi bi-file-earmark" aria-hidden="true"></i>70d64f198fc44550ab9c0dd76916371af483b2ee7aba5ecce699be403b9062d3-filelists.xml.zst
+                    </a>
+                  </td>
+                  <td class="directory-table__num">558 B</td>
+                  <td class="directory-table__num">2026-12-09</td>
                 </tr>
               
-                <tr data-name="70d64f198fc44550ab9c0dd76916371af483b2ee7aba5ecce699be403b9062d3-filelists.xml.zst" data-size="558" data-date="1796766760">
-                  <td><a href="70d64f198fc44550ab9c0dd76916371af483b2ee7aba5ecce699be403b9062d3-filelists.xml.zst">70d64f198fc44550ab9c0dd76916371af483b2ee7aba5ecce699be403b9062d3-filelists.xml.zst</a></td>
-                  <td>558 B</td>
-                  <td>2026-12-08</td>
+                
+                <tr data-name="f7d9df2b7cfec9b0c143b0eda35d95e2399c85f29cd99dbf8cee58d629985bb6-primary.xml.zst" data-size="1402" data-date="1796792940">
+                  <td>
+                    <a class="directory-table__entry" href="f7d9df2b7cfec9b0c143b0eda35d95e2399c85f29cd99dbf8cee58d629985bb6-primary.xml.zst">
+                      <i class="bi bi-file-earmark" aria-hidden="true"></i>f7d9df2b7cfec9b0c143b0eda35d95e2399c85f29cd99dbf8cee58d629985bb6-primary.xml.zst
+                    </a>
+                  </td>
+                  <td class="directory-table__num">1.4 KB</td>
+                  <td class="directory-table__num">2026-12-09</td>
                 </tr>
               
-                <tr data-name="repomd.xml" data-size="1553" data-date="1796766760">
-                  <td><a href="repomd.xml">repomd.xml</a></td>
-                  <td>1.5 KB</td>
-                  <td>2026-12-08</td>
+                
+                <tr data-name="repomd.xml" data-size="1553" data-date="1796792940">
+                  <td>
+                    <a class="directory-table__entry" href="repomd.xml">
+                      <i class="bi bi-file-earmark" aria-hidden="true"></i>repomd.xml
+                    </a>
+                  </td>
+                  <td class="directory-table__num">1.5 KB</td>
+                  <td class="directory-table__num">2026-12-09</td>
                 </tr>
               
-                <tr data-name="repomd.xml.asc" data-size="833" data-date="1796766760">
-                  <td><a href="repomd.xml.asc">repomd.xml.asc</a></td>
-                  <td>833 B</td>
-                  <td>2026-12-08</td>
+                
+                <tr data-name="repomd.xml.asc" data-size="833" data-date="1796792940">
+                  <td>
+                    <a class="directory-table__entry" href="repomd.xml.asc">
+                      <i class="bi bi-file-earmark" aria-hidden="true"></i>repomd.xml.asc
+                    </a>
+                  </td>
+                  <td class="directory-table__num">833 B</td>
+                  <td class="directory-table__num">2026-12-09</td>
                 </tr>
               
             </tbody>
@@ -294,7 +375,6 @@
       </div>
     </main>
     
-
 
 
 
@@ -310,7 +390,7 @@
             alt="OrbitBits"
             width="50"
             loading="lazy">
-          <span class="footer-brand__text brand__text">rbit<span class="brand__text__bits">Bits</span></span>
+          <span class="footer-brand__text brand__text notranslate" translate="no">rbit<span class="brand__text__bits">Bits</span></span>
         </a>
 
         <p class="description">Central APT, RPM and pacman repositories for OrbitBits Linux packages.</p>
@@ -428,14 +508,16 @@
           <li class="nav-item mb-2">
             <a href="https://orbitbits.com/legal/terms/" class="nav-link d-inline-block p-0 links">Terms of Service</a>
           </li>
+          <li class="nav-item mb-2">
+            <a href="https://orbitbits.com/legal/cookies/" class="nav-link d-inline-block p-0 links">Cookie Policy</a>
+          </li>
         </ul>
       </div>
     </div>
 
     <div class="d-flex justify-content-center pt-4 mt-4 border-top">
       <p class="text-center mb-0">
-        &copy; 2026 OrbitBits. Created by
-        <a class="links" href="https://williamcanin.github.io" target="_blank" rel="noopener noreferrer">William C. Canin</a>.
+        &copy; 2026 <span class="notranslate" translate="no">OrbitBits</span>. All rights reserved.
       </p>
     </div>
   </div>
