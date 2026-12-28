@@ -6,6 +6,11 @@ publishers:
     types: [deb]
   orbitbits/tildr-rpm:
     types: [rpm]
+  orbitbits/smog:
+    types: [deb, rpm]
+  # Name of orbitbits/smog before it is renamed; remove it afterwards.
+  orbitbits/smog-src:
+    types: [deb, rpm]
   argvus/argvus:
     types: [arch]
     packages: [argvus]
