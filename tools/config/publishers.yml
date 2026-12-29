@@ -1,16 +1,22 @@
 # Repositories allowed to publish, and what each one may publish.
 # A request from any other repository is rejected. For Arch, a repository may only
-# publish the package names listed for it.
+# publish the package names listed for it, from a version tag or a manual run on main.
+# `release_branch` also accepts a push to that branch, for the repositories whose
+# release workflow starts there and creates the tag itself.
 publishers:
   orbitbits/tildr:
-    types: [deb, rpm]
+    types: [deb, rpm, arch]
+    packages: [tildr]
+    release_branch: main
   # Former Tildr package repositories; remove them once they are archived.
   orbitbits/tildr-deb:
     types: [deb]
   orbitbits/tildr-rpm:
     types: [rpm]
   orbitbits/smog:
-    types: [deb, rpm]
+    types: [deb, rpm, arch]
+    packages: [smog]
+    release_branch: main
   # Name of orbitbits/smog before it is renamed; remove it afterwards.
   orbitbits/smog-src:
     types: [deb, rpm]

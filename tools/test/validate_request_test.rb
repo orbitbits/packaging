@@ -39,7 +39,7 @@ class ValidateRequestTest < Minitest::Test
   def validate(event: "repository_dispatch", **fields)
     serve("repos/#{REPOSITORY}/actions/runs/1", @run)
     serve("repos/#{REPOSITORY}/actions/runs/1/jobs?per_page=100", { "jobs" => @jobs })
-    serve("repos/#{REPOSITORY}/commits/tags/v0.1.0", { "sha" => "abc" })
+    serve("repos/#{REPOSITORY}/commits/refs/tags/v0.1.0", { "sha" => "abc" })
     env = { "PATH" => "#{@dir}:#{ENV.fetch("PATH")}", "EVENT_NAME" => event, "GITHUB_OUTPUT" => nil }
     %w[package_type source_repository tag run_id artifact_pattern].each do |name|
       env["REQUEST_#{name.upcase}"] = fields.fetch(name.to_sym, "")
@@ -135,22 +135,30 @@ class ValidateRequestTest < Minitest::Test
     assert_includes output, "targets=deb rpm"
   end
 
-  # Smog and Tildr build both formats in their own release workflow.
-  def test_products_publish_deb_and_rpm_only
+  # Smog and Tildr build every format in their own release workflow, which starts on a
+  # push to main.
+  def test_products_publish_every_format_from_main
     %w[smog tildr].each do |product|
-      repository = "orbitbits/#{product}"
-      run = @run.merge("repository" => { "full_name" => repository },
-                       "head_repository" => { "full_name" => repository },
-                       "head_branch" => "main")
-      serve("repos/#{repository}/actions/runs/7", run)
-      serve("repos/#{repository}/actions/runs/7/jobs?per_page=100", { "jobs" => @jobs })
-      %w[deb rpm].each do |type|
-        output, ok = validate(package_type: type, source_repository: repository, run_id: "7",
-                              artifact_pattern: "#{product}-#{type}")
+      %w[deb rpm arch].each do |type|
+        output, ok = product_request(product, type)
         assert ok, output
       end
-      assert_rejected "cannot publish arch",
-                      validate(package_type: "arch", source_repository: repository, run_id: "7")
     end
+  end
+
+  def test_products_publish_arch_only_from_their_release
+    assert_rejected "version tag", product_request("smog", "arch", "head_branch" => "feature")
+    assert_rejected "must come from", product_request("smog", "arch", "path" => ".github/workflows/ci.yml")
+  end
+
+  def product_request(product, type, run = {})
+    repository = "orbitbits/#{product}"
+    serve("repos/#{repository}/actions/runs/7",
+          @run.merge("repository" => { "full_name" => repository },
+                     "head_repository" => { "full_name" => repository },
+                     "head_branch" => "main").merge(run))
+    serve("repos/#{repository}/actions/runs/7/jobs?per_page=100", { "jobs" => @jobs })
+    validate(package_type: type, source_repository: repository, run_id: "7",
+             artifact_pattern: "#{product}-#{type}")
   end
 end

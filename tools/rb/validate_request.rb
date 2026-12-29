@@ -27,7 +27,7 @@ def api(path)
   JSON.parse(PackageTools.capture!("gh", "api", path))
 end
 
-def verify_run(repository, run_id, package_type)
+def verify_run(repository, run_id, package_type, publisher)
   run = api("repos/#{repository}/actions/runs/#{run_id}")
   reject "run does not belong to #{repository}" unless run.dig("repository", "full_name") == repository
   reject "run was built from a fork" unless run.dig("head_repository", "full_name") == repository
@@ -38,17 +38,19 @@ def verify_run(repository, run_id, package_type)
   reject "run has failed or cancelled jobs" unless (conclusions - %w[success skipped]).empty?
   reject "run has no successful job" unless conclusions.include?("success")
 
-  verify_arch_run(repository, run) if package_type == "arch"
+  verify_arch_run(repository, run, publisher) if package_type == "arch"
 end
 
-# Arch packages must come from the release workflow, running on a version tag or on
-# the release branch.
-def verify_arch_run(repository, run)
+# Arch packages must come from the release workflow, running on a version tag, on the
+# release branch of the publisher or, when started by hand, on RELEASE_BRANCH.
+def verify_arch_run(repository, run, publisher)
   reject "Arch packages must come from #{ARCH_WORKFLOW}" unless run["path"].to_s.split("@").first == ARCH_WORKFLOW
 
   ref = run["head_branch"].to_s
   case run["event"]
   when "push"
+    return if ref == publisher["release_branch"]
+
     reject "run was not started by a version tag" unless ref.match?(/\Av[0-9][A-Za-z0-9._+-]*\z/)
     commit = api("repos/#{repository}/commits/refs/tags/#{ref}")
     reject "tag #{ref} does not point to the built commit" unless commit["sha"] == run["head_sha"]
@@ -84,7 +86,7 @@ else
 
   if !request.fetch("run_id").empty?
     mode = "run"
-    verify_run(repository, request.fetch("run_id"), type)
+    verify_run(repository, request.fetch("run_id"), type, publisher)
   elsif !request.fetch("tag").empty?
     mode = "release"
     verify_release(repository, request.fetch("tag"))

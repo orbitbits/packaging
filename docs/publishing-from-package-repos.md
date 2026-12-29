@@ -80,7 +80,7 @@ A request is rejected when:
 - the run belongs to another repository or a fork, was started by a pull request,
   or has failed jobs;
 - for Arch, the run is not `release.yml` on a `v*` tag push (pointing to the built
-  commit) or a manual run on `main`.
+  commit), a manual run on `main`, or a push to the publisher's `release_branch`.
 
 Arch packages are additionally rejected when the package name is not allowed for
 the repository, the file name disagrees with `.PKGINFO`, the version is `0.0.0`,
@@ -99,7 +99,9 @@ the file exceeds 100 MiB, or a published file name would get different content
 ## Adding a repository
 
 Add it to `tools/config/publishers.yml` with its types and, for Arch, the package
-names it may publish.
+names it may publish. Set `release_branch` (for example `main`) when its release
+workflow starts on a push to that branch and creates the `v*` tag itself; a push to
+that branch is then accepted for Arch.
 
 ## Recovery
 
@@ -132,18 +134,18 @@ pull requests, no bypass for the token owner if possible) and restrict who can p
 to `gh-pages`. A GitHub App installation token is a better long-term option: it is
 short-lived and not tied to a person, with the same permission.
 
-Downloading Arch packages needs a second token, `ARGVUS_ACTIONS_READ_TOKEN`, held by
-this repository (not by the source repositories). Actions artifacts are not public, so
-`ORBITBITS_PACKAGING_TOKEN` cannot read them: its owner is `orbitbits`, while the
-artifacts belong to the `argvus` runs. Create `ARGVUS_ACTIONS_READ_TOKEN` as a fine-grained
-token with resource owner `argvus`, limited to the publishing repositories, with
-**Actions: read** and **Metadata: read**. It is used to read the run, list its artifacts
-and download them, and to check the run's jobs. A GitHub App installed on `argvus` with
+Downloading Arch packages from the `argvus` repositories needs a second token,
+`ARGVUS_ACTIONS_READ_TOKEN`, held by this repository (not by the source repositories).
+Actions artifacts are not public, so `ORBITBITS_PACKAGING_TOKEN` cannot read them:
+its owner is `orbitbits`, while the artifacts belong to the `argvus` runs. Create
+`ARGVUS_ACTIONS_READ_TOKEN` as a fine-grained token with resource owner `argvus`,
+limited to the publishing repositories, with **Actions: read** and **Metadata: read**.
+It is used to read the run, list its artifacts and download them, and to check the
+run's jobs. A GitHub App installed on `argvus` with
 the same permissions is the better long-term option.
 
-Artifacts are kept for one day by the source workflows (`retention-days: 1`). Source repositories
-create a GitHub Release with the source archives only; the Arch path does not depend on
-its assets.
+The `argvus` source workflows keep artifacts for one day (`retention-days: 1`) and create a
+GitHub Release with the source archives only; the Arch path does not depend on its assets.
 
 ## Domain note
 

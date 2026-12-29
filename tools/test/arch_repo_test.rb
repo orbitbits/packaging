@@ -105,6 +105,17 @@ class ArchRepoTest < Minitest::Test
     refute File.exist?(@repo), "nothing may be copied from rejected requests"
   end
 
+  def test_products_publish_only_their_own_package
+    %w[smog tildr].each { |name| publish("orbitbits/#{name}", name, "1.0.0-1", arch: "x86_64") }
+    build
+    assert_equal %w[smog-1.0.0-1 tildr-1.0.0-1], database
+
+    package("smog", "1.0.1-1", dir: "other")
+    output, ok = import("orbitbits/tildr", "other")
+    refute ok
+    assert_includes output, "cannot publish smog"
+  end
+
   def test_rejects_symlinks_corrupt_files_wrong_sums_and_wrong_tag
     real = package("argvus-fonts", "0.1.0-1", dir: "real")
     FileUtils.mkdir_p(File.join(@dir, "link"))
