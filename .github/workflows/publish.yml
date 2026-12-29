@@ -23,7 +23,7 @@ on:
         description: 'Package type to import: deb, rpm or arch'
         required: false
       source_repository:
-        description: 'Repository that owns the release assets, e.g. orbitbits/tildr-deb'
+        description: 'Repository that owns the release assets, e.g. orbitbits/tildr'
         required: false
       tag:
         description: 'Release tag to download, e.g. v0.3.3'
@@ -32,7 +32,7 @@ on:
         description: 'Workflow run id to download Actions artifacts from'
         required: false
       artifact_pattern:
-        description: 'Actions artifact name pattern, e.g. tildr-deb-*'
+        description: 'Actions artifact name pattern, e.g. tildr-deb'
         required: false
   repository_dispatch:
     types: [publish-package]

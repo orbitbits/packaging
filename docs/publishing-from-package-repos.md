@@ -1,6 +1,6 @@
 # Publishing from package repositories
 
-Product packaging repositories should build artifacts, then publish them to this
+Product repositories should build artifacts, then publish them to this
 repository. They should not publish APT, RPM or pacman metadata directly.
 
 ## Recommended flow
@@ -21,9 +21,9 @@ repository. They should not publish APT, RPM or pacman metadata directly.
     gh api repos/orbitbits/packaging/dispatches \
       -f event_type=publish-package \
       -f client_payload[package_type]=deb \
-      -f client_payload[source_repository]=orbitbits/tildr-deb \
+      -f client_payload[source_repository]=orbitbits/tildr \
       -f client_payload[run_id]="${{ github.run_id }}" \
-      -f client_payload[artifact_pattern]="tildr-deb-*"
+      -f client_payload[artifact_pattern]="tildr-deb"
 ```
 
 ## RPM example
@@ -36,7 +36,7 @@ repository. They should not publish APT, RPM or pacman metadata directly.
     gh api repos/orbitbits/packaging/dispatches \
       -f event_type=publish-package \
       -f client_payload[package_type]=rpm \
-      -f client_payload[source_repository]=orbitbits/tildr-rpm \
+      -f client_payload[source_repository]=orbitbits/tildr \
       -f client_payload[run_id]="${{ github.run_id }}" \
       -f client_payload[artifact_pattern]="tildr-rpm"
 ```

@@ -4,8 +4,8 @@ Central package repositories for OrbitBits Linux packages.
 
 This repository is the GitHub Pages publishing target for all OrbitBits `.deb`,
 `.rpm` and Arch Linux (`.pkg.tar.zst`) packages. Product repositories, such as
-`orbitbits/tildr-deb`, `orbitbits/tildr-rpm`, `orbitbits/smog` and the `argvus/*`
-repositories, build the package files, then ask this repository to import them into `gh-pages`.
+`orbitbits/tildr`, `orbitbits/smog` and the `argvus/*` repositories, build the
+package files, then ask this repository to import them into `gh-pages`.
 
 ## Branch layout
 

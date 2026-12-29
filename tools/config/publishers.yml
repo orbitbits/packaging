@@ -2,6 +2,9 @@
 # A request from any other repository is rejected. For Arch, a repository may only
 # publish the package names listed for it.
 publishers:
+  orbitbits/tildr:
+    types: [deb, rpm]
+  # Former Tildr package repositories; remove them once they are archived.
   orbitbits/tildr-deb:
     types: [deb]
   orbitbits/tildr-rpm:

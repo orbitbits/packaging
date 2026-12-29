@@ -135,20 +135,22 @@ class ValidateRequestTest < Minitest::Test
     assert_includes output, "targets=deb rpm"
   end
 
-  # Smog builds both formats in its own release workflow.
-  def test_smog_publishes_deb_and_rpm_only
-    repository = "orbitbits/smog"
-    run = @run.merge("repository" => { "full_name" => repository },
-                     "head_repository" => { "full_name" => repository },
-                     "head_branch" => "main")
-    serve("repos/#{repository}/actions/runs/7", run)
-    serve("repos/#{repository}/actions/runs/7/jobs?per_page=100", { "jobs" => @jobs })
-    %w[deb rpm].each do |type|
-      output, ok = validate(package_type: type, source_repository: repository, run_id: "7",
-                            artifact_pattern: "smog-#{type}")
-      assert ok, output
+  # Smog and Tildr build both formats in their own release workflow.
+  def test_products_publish_deb_and_rpm_only
+    %w[smog tildr].each do |product|
+      repository = "orbitbits/#{product}"
+      run = @run.merge("repository" => { "full_name" => repository },
+                       "head_repository" => { "full_name" => repository },
+                       "head_branch" => "main")
+      serve("repos/#{repository}/actions/runs/7", run)
+      serve("repos/#{repository}/actions/runs/7/jobs?per_page=100", { "jobs" => @jobs })
+      %w[deb rpm].each do |type|
+        output, ok = validate(package_type: type, source_repository: repository, run_id: "7",
+                              artifact_pattern: "#{product}-#{type}")
+        assert ok, output
+      end
+      assert_rejected "cannot publish arch",
+                      validate(package_type: "arch", source_repository: repository, run_id: "7")
     end
-    assert_rejected "cannot publish arch",
-                    validate(package_type: "arch", source_repository: repository, run_id: "7")
   end
 end
