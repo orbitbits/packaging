@@ -35,12 +35,18 @@ publishers:
   argvus/argvus-assistive-tools:
     types: [arch]
     packages: [argvus-assistive-tools]
+  argvus/argvus-backup:
+    types: [arch]
+    packages: [argvus-backup]
   argvus/argvus-boot-splash:
     types: [arch]
     packages: [argvus-boot-splash]
   argvus/argvus-branding:
     types: [arch]
     packages: [argvus-branding]
+  argvus/argvus-connect:
+    types: [arch]
+    packages: [argvus-connect]
   argvus/argvus-desktop:
     types: [arch]
     packages: [argvus-desktop]
@@ -53,6 +59,9 @@ publishers:
   argvus/argvus-ferret:
     types: [arch]
     packages: [argvus-ferret]
+  argvus/argvus-files:
+    types: [arch]
+    packages: [argvus-files]
   argvus/argvus-firewall:
     types: [arch]
     packages: [argvus-firewall]
@@ -194,6 +203,15 @@ publishers:
   argvus/argvus-themes:
     types: [arch]
     packages: [argvus-themes]
+  argvus/argvus-todo:
+    types: [arch]
+    packages: [argvus-todo]
+  argvus/argvus-viewer:
+    types: [arch]
+    packages: [argvus-viewer]
   argvus/argvus-wallpapers:
     types: [arch]
     packages: [argvus-wallpapers]
+  argvus/argvus-wellness:
+    types: [arch]
+    packages: [argvus-wellness]
