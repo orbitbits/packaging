@@ -233,5 +233,8 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: public
           keep_files: false
+          # Replaces the branch with a single commit, so removed packages do not stay
+          # in the Git history. Recovery is described in docs/publishing-from-package-repos.md.
+          force_orphan: true
           destination_dir: .
           enable_jekyll: true

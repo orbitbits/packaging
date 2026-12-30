@@ -109,11 +109,16 @@ that branch is then accepted for Arch.
   start *Publish Package Repositories* manually with `package_type`,
   `source_repository` and `run_id` (artifacts expire) or `tag` (GitHub Release).
 - **Rebuild without new packages:** start the workflow manually with no inputs.
-- **Bad publication:** revert the corresponding commit on `gh-pages`
-  (`git revert <commit>`), which restores the previous databases and files. Clients
-  that already installed the package are not downgraded: release a higher version.
-- **Size:** the build fails above 950 MB; GitHub Pages is limited to 1 GB. The
-  history of `gh-pages` grows with every publication and should be monitored.
+- **Bad publication:** `gh-pages` holds a single commit, so there is nothing to
+  revert. Delete the bad package file (for Arch, also its `.sig`) from
+  `gh-pages`, commit and push that, then start *Publish Package Repositories*
+  manually with no inputs. It rebuilds and signs the metadata from the remaining
+  files, so the previous version is offered again if it is still kept. Clients
+  that already installed the package are not downgraded: release a higher
+  version.
+- **Size:** the build fails above 950 MB; GitHub Pages is limited to 1 GB. Each
+  publication replaces the branch with a single commit, so removed packages do
+  not accumulate in the Git history.
 
 ## Signing key
 
