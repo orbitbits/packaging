@@ -58,10 +58,6 @@ publish:
       # Only the signing step may read the passphrase.
       passphrase="${GPG_PASSPHRASE:-}"
       unset GPG_PASSPHRASE
-      if [[ ! -f "${GPG_PRIVATE_KEY:-}" || -z "$passphrase" ]]; then
-        echo 'GPG_PRIVATE_KEY (type File) and GPG_PASSPHRASE must be set as protected variables' >&2
-        exit 1
-      fi
     # The request is validated before any key or package is loaded.
     - ruby tools/rb/validate_request_gitlab.rb request.env
     - . ./request.env
@@ -85,6 +81,10 @@ publish:
       fi
     - docker pull --quiet "$ARCH_TOOLS_IMAGE"
     - |
+      if [[ ! -f "${GPG_PRIVATE_KEY:-}" || -z "$passphrase" ]]; then
+        echo 'GPG_PRIVATE_KEY (type File) and GPG_PASSPHRASE must be set as protected variables' >&2
+        exit 1
+      fi
       work="$(mktemp -d)"
       export GNUPGHOME="$work/gnupg" GPG_PASSPHRASE_FILE="$work/passphrase"
       trap 'gpgconf --kill all; rm -rf "$work"' EXIT
