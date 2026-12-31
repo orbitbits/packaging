@@ -18,6 +18,7 @@ exclude:
   - .bundle/
   - .github/
   - .jekyll-cache/
+  - ci/
   - docs/
   - gh-pages-current/
   - public/

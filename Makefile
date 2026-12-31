@@ -36,6 +36,7 @@ arch:
 
 test:
 	@ruby tools/test/validate_request_test.rb
+	@ruby tools/test/validate_request_gitlab_test.rb
 	@ruby tools/test/arch_repo_test.rb
 
 index:

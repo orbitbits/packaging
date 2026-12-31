@@ -1,0 +1,129 @@
+# Publishes the package repositories to GitLab Pages. It is the GitLab counterpart
+# of .github/workflows/publish.yml: both build the same tree from their own gh-pages.
+spec:
+  inputs:
+    source_repository:
+      description: Project that owns the package, e.g. argvus/argvus. Empty rebuilds the repositories.
+      default: ''
+      regex: ^([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?$
+    pipeline_id:
+      description: Release pipeline of that project.
+      default: ''
+      regex: ^[0-9]{0,20}$
+---
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test:
+  image: archlinux:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - pacman -Syu --noconfirm --needed make ruby ruby-minitest shellcheck
+    - make test
+
+publish:
+  image: ruby:3.4-trixie
+  rules:
+    # A release pipeline or a person asks for a publication; a push only offers it.
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE =~ /^(pipeline|web)$/
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+  # One publication at a time; the project setting oldest_first keeps the order.
+  resource_group: package-repositories
+  timeout: 1h
+  services:
+    - docker:29-dind
+  variables:
+    REQUEST_SOURCE_REPOSITORY: $[[ inputs.source_repository ]]
+    REQUEST_PIPELINE_ID: $[[ inputs.pipeline_id ]]
+    ORBITBITS_KEY_FINGERPRINT: DE28149E82A46E5182C42E716FC4906130203368
+    # Provides repo-add; update the digest deliberately.
+    ARCH_TOOLS_IMAGE: archlinux@sha256:7ce4d7b3fadf988721f261c0905557907eaa30f6edc3ada279b0515cdfe567bc
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    DOCKER_TLS_VERIFY: '1'
+    DOCKER_CERT_PATH: /certs/client
+    BUNDLE_PATH: vendor/bundle
+  cache:
+    key:
+      files: [Gemfile.lock]
+    paths: [vendor/bundle]
+  script:
+    - |
+      set -euo pipefail
+      # Only the signing step may read the passphrase.
+      passphrase="${GPG_PASSPHRASE:-}"
+      unset GPG_PASSPHRASE
+      if [[ ! -f "${GPG_PRIVATE_KEY:-}" || -z "$passphrase" ]]; then
+        echo 'GPG_PRIVATE_KEY (type File) and GPG_PASSPHRASE must be set as protected variables' >&2
+        exit 1
+      fi
+    # The request is validated before any key or package is loaded.
+    - ruby tools/rb/validate_request_gitlab.rb request.env
+    - . ./request.env
+    - |
+      apt-get update -qq
+      apt-get install -y -qq dpkg-dev apt-utils createrepo-c docker-cli rpm gnupg unzip libarchive-tools zstd >/dev/null
+      bundle install --quiet
+    # Publishing without the current tree would delete every published package,
+    # so a failed clone stops the job.
+    - git clone --quiet --depth 1 --branch gh-pages "$CI_PROJECT_URL.git" gh-pages-current
+    - ruby tools/rb/prepare_public_tree.rb public gh-pages-current
+    - |
+      if [[ "$REQUEST_MODE" == pipeline ]]; then
+        mkdir tmp-arch
+        curl --silent --show-error --fail --location --output tmp-arch/artifacts.zip \
+          "$CI_API_V4_URL/projects/${REQUEST_SOURCE_REPOSITORY/\//%2F}/jobs/$REQUEST_JOB_ID/artifacts"
+        # -j discards directories stored in the archive.
+        unzip -q -j -o tmp-arch/artifacts.zip -d tmp-arch
+        SOURCE_REPOSITORY="$REQUEST_SOURCE_REPOSITORY" RELEASE_TAG="$REQUEST_TAG" \
+          ruby tools/rb/import_arch.rb public tmp-arch
+      fi
+    - docker pull --quiet "$ARCH_TOOLS_IMAGE"
+    - |
+      work="$(mktemp -d)"
+      export GNUPGHOME="$work/gnupg" GPG_PASSPHRASE_FILE="$work/passphrase"
+      trap 'gpgconf --kill all; rm -rf "$work"' EXIT
+      mkdir -m 700 "$GNUPGHOME"
+      (umask 077; printf '%s\n' "$passphrase" >"$GPG_PASSPHRASE_FILE")
+      gpg --batch --quiet --import "$GPG_PRIVATE_KEY"
+      if ! gpg --batch --list-secret-keys "$ORBITBITS_KEY_FINGERPRINT" >/dev/null; then
+        echo 'GPG_PRIVATE_KEY is not the OrbitBits package signing key' >&2
+        exit 1
+      fi
+
+      SIGN_REPO=true SIGN_RPMS=true BUILD_TARGETS="$REQUEST_TARGETS" GPG_FINGERPRINT="$ORBITBITS_KEY_FINGERPRINT" \
+        APT_URL="$CI_PAGES_URL/deb" RPM_URL="$CI_PAGES_URL/rpm" ARCH_URL="$CI_PAGES_URL/arch" \
+        KEY_URL="$CI_PAGES_URL/keys/orbitbits.gpg" ruby tools/rb/build_all.rb public
+
+      mkdir -p public/keys
+      gpg --batch --yes --export -a "$ORBITBITS_KEY_FINGERPRINT" >"$work/orbitbits.gpg"
+      test -s "$work/orbitbits.gpg"
+      cp "$work/orbitbits.gpg" public/keys/orbitbits.gpg
+    - |
+      # The custom domain belongs to GitHub Pages.
+      rm -f public/CNAME
+      ruby tools/rb/set_site_url.rb "$CI_PAGES_URL"
+      ruby tools/rb/generate_directory_pages.rb public _pages
+      bundle exec jekyll build
+      ruby tools/rb/verify_public_tree.rb public gh-pages-current "$REQUEST_PACKAGE_TYPE"
+    - |
+      # Replaces the branch with a single commit, so removed packages do not stay in
+      # the Git history.
+      git init --quiet --initial-branch gh-pages "$work/tree"
+      cp -a public/. "$work/tree/"
+      cd "$work/tree"
+      git add --all
+      git -c user.name='OrbitBits Packaging' -c user.email='packaging@noreply.gitlab.com' \
+        commit --quiet --message "deploy: $CI_COMMIT_SHA"
+      git push --quiet --force \
+        "https://gitlab-ci-token:$CI_JOB_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git" gh-pages
+      cd "$CI_PROJECT_DIR"
+  pages:
+    publish: public
+  artifacts:
+    expire_in: 1 day

@@ -1,0 +1,278 @@
+# GitLab pipeline of the ARGVUS package repositories. Each repository includes it:
+#
+#   include:
+#     - project: orbitbits/packaging
+#       ref: main
+#       file: /ci/gitlab/arch-package.yml
+#       inputs: { ... only what differs from the defaults ... }
+#
+# Merge requests validate the sources. A `v*` tag builds the package, creates the
+# release and asks orbitbits/packaging to publish it. A push to the default branch
+# only offers the checks as manual jobs, to save compute minutes.
+spec:
+  inputs:
+    pkgbuild_dir:
+      description: Directory of the PKGBUILD that builds the release.
+      options: [packaging/arch/remote, packaging/archlinux/pkgbuilds/remote]
+    packages:
+      description: Extra Arch packages, separated by spaces.
+      default: ''
+      regex: ^[a-z0-9@._+ -]*$
+    validate_command:
+      description: Shell command that validates a merge request, run as an unprivileged user.
+      default: make validate
+    lint_with_namcap:
+      description: Check the PKGBUILDs, and the package that validate_command builds, with namcap.
+      type: boolean
+      default: false
+    argvus_checkout:
+      description: Clone argvus/argvus beside the project, for path dependencies on ../argvus.
+      type: boolean
+      default: false
+    makepkg_check:
+      description: Run check() when the release is built.
+      type: boolean
+      default: true
+    cargo_version_check:
+      description: Require the tag to match the version in [workspace.package].
+      type: boolean
+      default: false
+    spellcheck_optional:
+      description: Report unknown words without failing the pipeline.
+      type: boolean
+      default: false
+---
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]/
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [validate, package, release, publish]
+
+variables:
+  # The runner clones with umask 0000 by default, which changes file modes.
+  FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: 'true'
+  PKGBUILD_DIR: $[[ inputs.pkgbuild_dir ]]
+  EXTRA_PACKAGES: '$[[ inputs.packages ]]'
+  ARGVUS_CHECKOUT: '$[[ inputs.argvus_checkout ]]'
+
+.check-rules:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - when: manual
+      allow_failure: true
+
+.release-rules:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]/
+
+.arch:
+  image: archlinux:base-devel
+  timeout: 3h
+  before_script:
+    - |
+      set -euo pipefail
+      # EXTRA_PACKAGES is a validated list, split on purpose.
+      # shellcheck disable=SC2086
+      pacman -Syu --noconfirm --needed git namcap pacman-contrib shellcheck sudo $EXTRA_PACKAGES
+
+      # makepkg refuses to run as root.
+      useradd --create-home --shell /bin/bash builder
+      printf 'builder ALL=(ALL) NOPASSWD: ALL\n' >/etc/sudoers.d/builder
+      as_builder() { sudo -u builder env HOME=/home/builder "$@"; }
+
+      argvus_dir="$(dirname "$CI_PROJECT_DIR")/argvus"
+      if [[ "$ARGVUS_CHECKOUT" == true ]]; then
+        git clone --quiet --depth 1 "$CI_SERVER_URL/argvus/argvus.git" "$argvus_dir"
+        chown -R builder:builder "$argvus_dir"
+      fi
+      chown -R builder:builder "$CI_PROJECT_DIR"
+
+validate:
+  extends: [.arch, .check-rules]
+  stage: validate
+  variables:
+    VALIDATE_COMMAND: '$[[ inputs.validate_command ]]'
+    LINT_WITH_NAMCAP: '$[[ inputs.lint_with_namcap ]]'
+  script:
+    - as_builder bash -euo pipefail -c "$VALIDATE_COMMAND"
+    - |
+      # The checksums are filled in when a release is built.
+      lint_pkgbuild() {
+        local output errors status=0
+        output="$(namcap "$1" 2>&1)" || status=$?
+        printf '%s\n' "$output"
+        errors="$(sed -n '/E: Missing checksums/d; / E: /p' <<<"$output")"
+        [[ "$status" -eq 0 || -z "$errors" ]] || return "$status"
+      }
+      if [[ "$LINT_WITH_NAMCAP" == true ]]; then
+        lint_pkgbuild "$PKGBUILD_DIR/PKGBUILD"
+        lint_pkgbuild "${PKGBUILD_DIR%/remote}/local/PKGBUILD"
+        namcap build/dist/*.pkg.tar.zst
+      fi
+
+spellcheck:
+  extends: .check-rules
+  stage: validate
+  image: node:24-alpine
+  allow_failure: $[[ inputs.spellcheck_optional ]]
+  variables:
+    GIT_DEPTH: 2
+  before_script:
+    - apk add --no-cache git
+  script:
+    - |
+      # Only the files of the merge request or push are checked.
+      base="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_BEFORE_SHA}"
+      case "$base" in
+        '' | 0000000000000000000000000000000000000000) base="$(git rev-parse HEAD~1)" ;;
+        *) git fetch --quiet --depth 1 origin "$base" ;;
+      esac
+      git diff --name-only --diff-filter=ACMR "$base" HEAD >/tmp/changed-files
+      npx --yes cspell@10.7.0 lint --config cspell.json --dot --no-progress \
+        --no-must-find-files --file-list stdin </tmp/changed-files
+
+package:
+  extends: [.arch, .release-rules]
+  stage: package
+  variables:
+    MAKEPKG_CHECK: '$[[ inputs.makepkg_check ]]'
+    CARGO_VERSION_CHECK: '$[[ inputs.cargo_version_check ]]'
+  script:
+    - |
+      if [[ ! "$CI_COMMIT_TAG" =~ ^v[0-9]+(\.[0-9]+)*([._+][A-Za-z0-9]+)*$ ]]; then
+        echo "Unsupported version tag: $CI_COMMIT_TAG" >&2
+        exit 1
+      fi
+      version="${CI_COMMIT_TAG#v}"
+      if [[ "$version" =~ ^0\.0\.0($|[._+]) ]]; then
+        echo '0.0.0 is a development version and is never released.' >&2
+        exit 1
+      fi
+      if [[ "$CARGO_VERSION_CHECK" == true ]]; then
+        declared="$(sed -n '/^\[workspace.package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+        if [[ "$declared" != "$version" ]]; then
+          echo "Tag $CI_COMMIT_TAG does not match the declared version $declared" >&2
+          exit 1
+        fi
+      fi
+    # Runs on the untouched checkout: the next step changes the PKGBUILD.
+    - as_builder make validate
+    - |
+      sed -i "s/^pkgver=.*/pkgver=${version}/" "$PKGBUILD_DIR/PKGBUILD"
+      srcinfo="$(cd "$PKGBUILD_DIR" && as_builder makepkg --printsrcinfo)"
+
+      # makepkg runs with --nodeps because ARGVUS packages cannot be installed
+      # during a release, so the other build requirements are installed here.
+      mapfile -t deps < <(awk -F' = ' '$1 ~ /^\t(make|check)depends(_x86_64)?$/ {print $2}' <<<"$srcinfo" |
+        sed -E '/^argvus($|[-<>=])/d' | sort -u)
+      if (( ${#deps[@]} )); then
+        pacman -S --noconfirm --needed "${deps[@]}"
+      fi
+    - |
+      # The PKGBUILD names GitHub archives. makepkg uses a source file that already
+      # exists instead of downloading it, so the ARGVUS ones are made from GitLab.
+      archive() { # REPOSITORY COMMIT PREFIX FILE
+        as_builder git -C "$1" archive --format=tar.gz --prefix="$3/" \
+          --output="$CI_PROJECT_DIR/$PKGBUILD_DIR/$4" "$2"
+      }
+      github="https://github.com/argvus"
+      mapfile -t sources < <(awk -F' = ' '$1 ~ /^\tsource(_x86_64)?$/ {print $2}' <<<"$srcinfo")
+      for source in "${sources[@]}"; do
+        file="${source%%::*}"
+        url="${source#*::}"
+        case "$url" in
+          "$github/$CI_PROJECT_NAME/archive/refs/tags/$CI_COMMIT_TAG.tar.gz")
+            archive "$CI_PROJECT_DIR" HEAD "$CI_PROJECT_NAME-$version" "$file"
+            ;;
+          "$github/argvus/archive/refs/heads/main.tar.gz")
+            archive "$argvus_dir" HEAD argvus-main "$file"
+            ;;
+          "$github/argvus/archive/"*.tar.gz)
+            commit="${url##*/}"
+            commit="${commit%.tar.gz}"
+            as_builder git -C "$argvus_dir" fetch --quiet --depth 1 origin "$commit"
+            archive "$argvus_dir" "$commit" "argvus-$commit" "$file"
+            ;;
+          "$github/"*)
+            echo "No GitLab equivalent is known for the source $url" >&2
+            exit 1
+            ;;
+        esac
+      done
+    - |
+      check=--check
+      [[ "$MAKEPKG_CHECK" == true ]] || check=--nocheck
+      cd "$PKGBUILD_DIR"
+      as_builder updpkgsums
+      as_builder makepkg --nodeps --noconfirm --needed --cleanbuild --clean "$check"
+
+      mapfile -t built < <(find . -maxdepth 1 -type f -name '*.pkg.tar.zst' -printf '%f\n')
+      if (( ${#built[@]} != 1 )); then
+        echo "Expected 1 package, found ${#built[@]}: ${built[*]}" >&2
+        exit 1
+      fi
+      if (( $(stat -c %s "${built[0]}") > 100 * 1024 * 1024 )); then
+        echo 'The package exceeds the 100 MiB limit of the package repository' >&2
+        exit 1
+      fi
+      as_builder namcap "${built[0]}"
+
+      mkdir "$CI_PROJECT_DIR/dist"
+      mv -- "${built[0]}" "$CI_PROJECT_DIR/dist/"
+      cd "$CI_PROJECT_DIR/dist"
+      sha256sum -- *.pkg.tar.zst >SHA256SUMS
+      cd "$CI_PROJECT_DIR"
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 day
+
+release:
+  extends: .release-rules
+  stage: release
+  image: alpine:3.23
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - apk add --no-cache curl git jq
+  script:
+    - |
+      previous="$(git describe --tags --abbrev=0 --match 'v*' "$CI_COMMIT_TAG^" 2>/dev/null || true)"
+      if [ -n "$previous" ]; then
+        notes="$(printf '## Changes since %s\n\n' "$previous"; git log --no-merges --format='- %s (%h)' "$previous..$CI_COMMIT_TAG")"
+      else
+        notes="First release."
+      fi
+      jq -n --arg tag "$CI_COMMIT_TAG" --arg notes "$notes" \
+        '{tag_name: $tag, name: $tag, description: $notes}' >/tmp/release.json
+      status="$(curl --silent --show-error --output /tmp/response.json --write-out '%{http_code}' \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" --header 'Content-Type: application/json' \
+        --data @/tmp/release.json "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases")"
+      case "$status" in
+        201) echo "Release $CI_COMMIT_TAG created" ;;
+        409) echo "Release $CI_COMMIT_TAG already exists" ;;
+        *) cat /tmp/response.json >&2; exit 1 ;;
+      esac
+
+publish:
+  extends: .release-rules
+  stage: publish
+  image: alpine:3.23
+  variables:
+    GIT_STRATEGY: none
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - |
+      # orbitbits/packaging downloads the artifact of this pipeline, then validates,
+      # signs and publishes it. No signing key is needed here.
+      jq -n --arg token "$CI_JOB_TOKEN" --arg repository "$CI_PROJECT_PATH" --arg pipeline "$CI_PIPELINE_ID" \
+        '{token: $token, ref: "main", inputs: {source_repository: $repository, pipeline_id: $pipeline}}' |
+        curl --silent --show-error --fail-with-body --header 'Content-Type: application/json' --data @- \
+          "$CI_API_V4_URL/projects/orbitbits%2Fpackaging/trigger/pipeline" >/tmp/response.json ||
+        { cat /tmp/response.json >&2; exit 1; }
+      echo "Publication requested: $(jq -r .web_url /tmp/response.json)"
