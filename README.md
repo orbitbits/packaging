@@ -169,3 +169,33 @@ Required GitHub Actions secrets:
 
 See [docs/publishing-from-package-repos.md](docs/publishing-from-package-repos.md)
 for the publication contract, workflow snippets, required permissions and recovery.
+
+## GitLab publishing
+
+The packages are also published to GitLab Pages, by the GitLab project `orbitbits/packaging` (branch `main`). The pipeline builds the same tree from its own `gh-pages` branch. The GitHub address is unchanged.
+
+- Repository address: `https://packaging-148e3c.gitlab.io`
+- pacman repository: `https://packaging-148e3c.gitlab.io/arch/$arch`
+- Client configuration: `https://packaging-148e3c.gitlab.io/arch/orbitbits.conf`
+
+Arch Linux (repository name `orbitbits`), with the GitLab address:
+
+```sh
+curl -fsSL https://packaging-148e3c.gitlab.io/keys/orbitbits.gpg -o /tmp/orbitbits.gpg
+gpg --show-keys --with-fingerprint /tmp/orbitbits.gpg
+# Continue only if the fingerprint is DE28 149E 82A4 6E51 82C4 2E71 6FC4 9061 3020 3368
+sudo pacman-key --add /tmp/orbitbits.gpg
+sudo pacman-key --lsign-key DE28149E82A46E5182C42E716FC4906130203368
+
+curl -fsSL https://packaging-148e3c.gitlab.io/arch/orbitbits.conf | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu argvus
+```
+
+Configure only one of the two addresses on a machine. Each platform builds its own copy, so the files of one version can differ.
+
+Required CI/CD variables of `orbitbits/packaging` on GitLab (protected):
+
+- `GPG_PRIVATE_KEY` (type File): the OrbitBits package signing key. The pipeline rejects any other key.
+- `GPG_PASSPHRASE` (masked): the passphrase of that key.
+
+The GitLab pipeline does not use `ORBITBITS_PACKAGING_TOKEN`. Source projects on GitLab need no secret. See [docs/publishing-from-package-repos.md](docs/publishing-from-package-repos.md#gitlab-projects) for the contract.

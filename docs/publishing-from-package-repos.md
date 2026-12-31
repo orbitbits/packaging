@@ -152,6 +152,45 @@ the same permissions is the better long-term option.
 The `argvus` source workflows keep artifacts for one day (`retention-days: 1`) and create a
 GitHub Release with the source archives only; the Arch path does not depend on its assets.
 
+## GitLab projects
+
+A GitLab project publishes through the `publish` job of its own pipeline. The project includes the shared pipeline and sets only the inputs that differ from the defaults:
+
+```yaml
+include:
+  - project: orbitbits/packaging
+    ref: main
+    file: /ci/gitlab/arch-package.yml
+    inputs:
+      pkgbuild_dir: packaging/arch/remote
+```
+
+A version tag `v*` runs the `package` job (validation, build, `SHA256SUMS`; the artifact is kept one day), the `release` job and the `publish` job. The `publish` job triggers a pipeline of `orbitbits/packaging` on `main` with `source_repository` (the project path) and `pipeline_id`, using `CI_JOB_TOKEN`. That pipeline downloads the artifact of the `package` job, then validates, signs and publishes the package to the GitLab Pages repository.
+
+### Request checks on GitLab
+
+`tools/rb/validate_request_gitlab.rb` rejects a request when:
+
+- `source_repository` or `pipeline_id` has an unexpected format;
+- the repository is not listed in `tools/config/publishers.yml`, is not allowed to publish Arch packages, is a fork, or its project path does not match;
+- the pipeline does not belong to the project, was not started by a push or from the web, or was not started by a version tag;
+- the tag does not point to the commit that the pipeline built;
+- the pipeline has a failed or cancelled job that is not allowed to fail, or it has no successful `package` job.
+
+The Arch checks of `tools/rb/import_arch.rb` also apply, as for GitHub, because both platforms run that script: allowed package name, no `0.0.0`, file name and version that match the tag, `SHA256SUMS`, and no change of an already published file.
+
+### Settings of `orbitbits/packaging` on GitLab
+
+- The `argvus` group is in the job token allowlist.
+- Git push with the job token is allowed, because the pipeline replaces the `gh-pages` branch.
+- GitLab Pages access is enabled for everyone.
+- The resource group `package-repositories` uses the process mode `oldest_first`.
+- Protected variables: `GPG_PRIVATE_KEY` (type File) and `GPG_PASSPHRASE` (masked). See the README.
+
+### Recovery on GitLab
+
+- **Rebuild without new packages:** start a pipeline on `main` by hand with no inputs. It rebuilds and signs the metadata from the files of the `gh-pages` branch.
+
 ## Domain note
 
 This repository publishes one static GitHub Pages tree at
