@@ -1,0 +1,202 @@
+Package: smog
+Version: 0.4.0-1
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 8051
+Depends: libc6 (>= 2.35), libgcc-s1
+Suggests: libxkbcommon0, libwayland-client0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon-x11-0
+Filename: pool/main/s/smog/smog_0.4.0-1_amd64.deb
+Size: 2546668
+MD5sum: 25790da135698ec5d9a3807ddab4321d
+SHA1: ab2d50dede9bfe1c24a04e171512812c8186165d
+SHA256: 1ab779859bbbc50bfea5dfe786ae07c8f322d082e03baf46bafe0068ccb47700
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/smog
+Description: secure data erasure for files, folders and block devices
+ Smog overwrites files and folders before removing them, empties the trash,
+ overwrites free space and wipes block devices.
+ .
+ The optional window mode (SMOG_USE_GUI=1) needs a Wayland or X11 session and
+ the suggested libraries.
+
+Package: tildr
+Version: 0.1.0
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 4632
+Depends: git, less
+Recommends: nautilus-python, dolphin
+Filename: pool/main/t/tildr/tildr_0.1.0-1_amd64.deb
+Size: 1396156
+MD5sum: 714d7895ada3ff4731086ed7928a9c52
+SHA1: fd48df47158841e6f1a369840995f38e0586d679
+SHA256: 5630218dfce3ed5751083a30782540f763bac44417d02d91da184d0d0b575344
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: Declarative CLI for managing your Linux HOME directory
+ Tildr is a declarative CLI tool for managing your Linux HOME directory
+ using symlinks and Git. It provides a simple way to dotfile management
+ across multiple machines.
+ .
+ Features include: init, add, apply, status, list, sync, restore,
+ unlink, and more. Supports Nautilus and Dolphin file manager plugins.
+
+Package: tildr
+Version: 0.2.0
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 5108
+Depends: git, less
+Recommends: nautilus-python, dolphin
+Filename: pool/main/t/tildr/tildr_0.2.0-1_amd64.deb
+Size: 1516178
+MD5sum: e9497744999bde5230a0322413d11006
+SHA1: 4c8a0bc4042bedc42377ff0d64c62c635a1eabd8
+SHA256: 15dd7de1f969a248d4d8e2bc25a8fb3afdd5e8db661f434124b86c14ee647266
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: Declarative CLI for managing your Linux HOME directory
+ Tildr is a declarative CLI tool for managing your Linux HOME directory
+ using symlinks and Git. It provides a simple way to dotfile management
+ across multiple machines.
+ .
+ Features include: init, add, apply, status, list, sync, restore,
+ unlink, and more. Supports Nautilus and Dolphin file manager plugins.
+
+Package: tildr
+Version: 0.3.0
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 5472
+Depends: git, less
+Recommends: nautilus-python, dolphin
+Filename: pool/main/t/tildr/tildr_0.3.0-1_amd64.deb
+Size: 1613450
+MD5sum: 91e804af62e1d73391ab06c81a92b6d8
+SHA1: 46ef7cb8002c746b42371952e2d7415ee86648c5
+SHA256: dfeca46c3f3f6ae5ef856030afb86cc0ff830af1e5daf83761f3156b7b01ce66
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: Declarative CLI for managing your Linux HOME directory
+ Tildr is a declarative CLI tool for managing your Linux HOME directory
+ using symlinks and Git. It provides a simple way to dotfile management
+ across multiple machines.
+ .
+ Features include: init, add, apply, status, list, sync, restore,
+ unlink, and more. Supports Nautilus and Dolphin file manager plugins.
+
+Package: tildr
+Version: 0.3.1
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 4048
+Depends: git, less
+Recommends: nautilus-python, dolphin
+Filename: pool/main/t/tildr/tildr_0.3.1-1_amd64.deb
+Size: 1323884
+MD5sum: 1366b5fa90e32bdf22564c978e3dafc6
+SHA1: fcc7428e267471c4b3a782f5996d2b25ce4f6e7d
+SHA256: 1c3f928894461c87c0ed2c1ec8a13ee42b24c77de6f22a77b506f6e02aed70ed
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: Declarative CLI for managing your Linux HOME directory
+ Tildr is a declarative CLI tool for managing your Linux HOME directory
+ using symlinks and Git. It provides a simple way to dotfile management
+ across multiple machines.
+ .
+ Features include: init, add, apply, status, list, sync, restore,
+ unlink, and more. Supports Nautilus and Dolphin file manager plugins.
+
+Package: tildr
+Version: 0.3.2
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 4088
+Depends: git, less
+Recommends: nautilus-python, dolphin
+Filename: pool/main/t/tildr/tildr_0.3.2-1_amd64.deb
+Size: 1333772
+MD5sum: 5ab26088e5a4c86ecaf64dce1381047b
+SHA1: 1baa155956118266651b11f38ed44d35d0b3353b
+SHA256: 2c658c3a02358b8179e475e974a1272613f2cd76fbdd4ca205a183331c208129
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: Declarative CLI for managing your Linux HOME directory
+ Tildr is a declarative CLI tool for managing your Linux HOME directory
+ using symlinks and Git. It provides a simple way to dotfile management
+ across multiple machines.
+ .
+ Features include: init, add, apply, status, list, sync, restore,
+ unlink, and more. Supports Nautilus and Dolphin file manager plugins.
+
+Package: tildr
+Version: 0.3.3-1
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 4088
+Depends: git, less
+Recommends: nautilus-python, dolphin
+Filename: pool/main/t/tildr/tildr_0.3.3-1_amd64.deb
+Size: 1333698
+MD5sum: 9babe65d2fe41ccbfdf01b9d993e253d
+SHA1: ee1d168a1be2adb9bc497eb8f67a3a2fe1854cd6
+SHA256: 8d062f39b46a9a82124cc84fe9daf571900360374a893bcdd8aeea6bac7e769a
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: Declarative CLI for managing your Linux HOME directory
+ Tildr is a declarative CLI tool for managing your Linux HOME directory
+ using symlinks and Git. It provides a simple way to dotfile management
+ across multiple machines.
+ .
+ Features include: init, add, apply, status, list, sync, restore,
+ unlink, and more. Supports Nautilus and Dolphin file manager plugins.
+
+Package: tildr
+Version: 0.3.4-1
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 4148
+Depends: libc6 (>= 2.34), libgcc-s1, git, less
+Suggests: python3-nautilus, dolphin
+Filename: pool/main/t/tildr/tildr_0.3.4-1_amd64.deb
+Size: 1298028
+MD5sum: 3b5f9b152cb82e7ffd3bfa3955ab95a6
+SHA1: 1ebe1f16524ce7eaca9d751a7b3b3a0704173854
+SHA256: 8dd8364872453f336f8411fc07df35e0cf2eb68445b53f3244e0b43f469f9ede
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: declarative manager for your HOME directory
+ Tildr manages and reproduces the HOME directory with symlinks and Git, on one
+ or more machines, with profiles for what changes between them.
+ .
+ It includes plugins for the Nautilus and Dolphin file managers.
+
+Package: tildr
+Version: 0.4.0-1
+Architecture: amd64
+Maintainer: William Canin <hello.williamcanin@gmail.com>
+Installed-Size: 4617
+Depends: libc6 (>= 2.34), libgcc-s1, git, less
+Suggests: python3-nautilus, dolphin
+Filename: pool/main/t/tildr/tildr_0.4.0-1_amd64.deb
+Size: 1434880
+MD5sum: 7cf8763f2e080dcb317950bcbe62cd02
+SHA1: 164b3bd82e922c474e65684a9f85660de34ca5a6
+SHA256: fec5452b5d75d372a4b58cc4d1145c1aae4378dc62aca6db0c3ff028c7b66db5
+Section: utils
+Priority: optional
+Homepage: https://orbitbits.com/tildr
+Description: declarative manager for your HOME directory
+ Tildr manages and reproduces the HOME directory with symlinks and Git, on one
+ or more machines, with profiles for what changes between them.
+ .
+ It includes plugins for the Nautilus and Dolphin file managers.
+

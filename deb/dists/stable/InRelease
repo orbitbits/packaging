@@ -1,0 +1,43 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Thu, 31 Dec 2026 14:00:22 +0000
+Description: APT repository for OrbitBits packages
+Label: OrbitBits Package Repository
+Origin: OrbitBits
+Suite: stable
+MD5Sum:
+ 0328ae56eaee7533b256676a3e5e0376             1522 Release
+ 05c58036bbe4262abfebe7e438be46bd             7613 main/binary-amd64/Packages
+ a4fb79e7d6e6b53e122383bc3804c0a7             1868 main/binary-amd64/Packages.gz
+SHA1:
+ e536a2c926f57ebd0c4582417fea0ab37998bb1d             1522 Release
+ 5409cc35cecbab8827f00004d75615551ebcf3e3             7613 main/binary-amd64/Packages
+ 2309be5c422ef6ea7aad2ae04b870303f3b508c7             1868 main/binary-amd64/Packages.gz
+SHA256:
+ 608e73db29c6e2b8da0bb84bb28c1aa3ac56d685313450813b8a9e0f7a00b66c             1522 Release
+ cb1a32bfdc22ddf2b4337910a42aae2d6d29cd25445a8eace785fedda2bedd58             7613 main/binary-amd64/Packages
+ 266fe692a9123323fd481b664c6063167ddc59b571759a04b3537df4ebd4eff1             1868 main/binary-amd64/Packages.gz
+SHA512:
+ ba6cf5ebeefc9ef49142d7f0636f92c93d31c68dfa3119b1d43c9a3fe716c20fd0a9ab1748f388cf055e2eee95fca40ec611f037b35ba00e89b07f6d5a178823             1522 Release
+ 624d85e72174f44c73097319f30ae441f1d4ad95707e18ca3269be66dcd6f29fc6481f1f7bf02a50c2a8f691dc5049cf9f2d1b25b59c3b0eb3da9950268a800e             7613 main/binary-amd64/Packages
+ 9ab75d6a91b325c507338fe04729ba1b370e08501d435146b929dd19f5464f68211c37ebc49bc5ecdd6f590f2c2fd24ff8c368c4b88c9e60d1c25863478a2182             1868 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEE3igUnoKkblGCxC5xb8SQYTAgM2gFAms2X/YACgkQb8SQYTAg
+M2gBShAA5ZOLh/0rPImqWISNFESjhuakmL8BywzHpsTI8Eb5jvM00nz1snPKKrW4
+ys9euCD68j5IOIx7gyBFIiiENQBZo7K/izI9Ppdx+ZLLwj89t5w2gCaO3BcGD3lw
+Bi5imIycZDpb9i5bjybf/SgbXNmZiNyHxDhruc4N0HXhzZ8p6n9DisaPKgnrFFio
+C4bP5LXbhzKNToSUghK8TUOgTo7lcxjE+oY4qCK7FOv7wGKPZBX04Jb5tfvkhhvm
+nwPXal797nLrU5asbKjYUH+BYxBhl/8LMACkiEtjdIn8mySaLoly9rlzXtTmtPJ6
+UhqpZZnZbtC+HIjSXvZmBXVpw+molUCxmaddbxX5Tax5ZL3B9sZ3GyMQBiErLFmT
++LOOXTXc10JxoL6HutV1j40jRerI14rpmATk48HgRysvE0/iVdtYCWeQeA+adWi0
+4FoWPj93ZLn8vtK5F4hLdVjrVg4x+4sC9jpZzng9b26vB0vxDyMU7VKwUrUXrqVv
+gQNrBhXxIRDGiiHmOHkBEAYVjlE0harTlRkSkmSyqqFn35Y7HiUPzRuJRjPqLogo
+DRgztICmEAJDjJjHTNpzxKl4G+z6gdvogEY+nePm6SJNc0JYQUPXKZCBug1Kblu2
+3WAAlIRCxzLjLAknsp8rroa+Pv0FaMjf1KJMTPQ4qQShSYC5684=
+=6dvN
+-----END PGP SIGNATURE-----
